@@ -1,0 +1,2777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Meta Tags de SEO e Identidade -->
+    <title>🦖 Domínio dos Dinossauros | Servidor Oficial</title>
+    <meta name="description" content="Um servidor exclusivo e seguro para membros do Domínio dos Dinossauros. Participe de enquetes, compartilhe imagens e converse com a comunidade.">
+    <meta name="keywords" content="dinossauros, comunidade, chat, enquetes, servidor oficial">
+    <meta name="author" content="Domínio dos Dinossauros">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="🦖 Domínio dos Dinossauros | Servidor Oficial">
+    <meta property="og:description" content="Um servidor exclusivo e seguro para membros do Domínio dos Dinossauros.">
+    <meta property="og:image" content="https://picsum.photos/seed/dino/1200/630">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Bangers&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --server-brand: #10b981;
+            --server-brand-hover: #059669;
+            --server-brand-glow: rgba(16, 185, 129, 0.2);
+        }
+        body.theme-cheetah {
+            --server-brand: #f59e0b;
+            --server-brand-hover: #d97706;
+            --server-brand-glow: rgba(245, 158, 11, 0.2);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1e1f22;
+            color: #dbdee1;
+            overflow: hidden;
+        }
+        .brand-text { color: var(--server-brand); }
+        .brand-bg { background-color: var(--server-brand); }
+        .brand-bg-hover:hover { background-color: var(--server-brand-hover); }
+        .brand-border { border-color: var(--server-brand); }
+        .brand-glow { box-shadow: 0 0 15px var(--server-brand-glow); }
+
+        .active-server-indicator::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 12px;
+            width: 4px;
+            height: 24px;
+            background-color: #fff;
+            border-radius: 0 4px 4px 0;
+            transition: all 0.2s;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #2b2d31;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e1f22;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #1a1b1e;
+        }
+        .glass {
+            background: rgba(43, 45, 49, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        .dino-gradient {
+            background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+        }
+        #app-container { display: none; }
+        #login-overlay { display: flex; }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col">
+
+    <!-- Overlay de Login -->
+    <div id="login-overlay" class="fixed inset-0 z-[100] bg-[#1e1f22] flex items-center justify-center p-4 overflow-y-auto">
+        <div class="max-w-md w-full bg-[#313338] rounded-2xl shadow-2xl p-8 border border-white/5 relative overflow-hidden animate-fade-in">
+            <div class="absolute top-0 left-0 w-full h-1 dino-gradient"></div>
+            
+            <div class="text-center mb-8">
+                <div class="w-48 h-48 bg-emerald-500/5 rounded-full flex items-center justify-center mx-auto mb-6 border border-emerald-500/10 shadow-[0_0_40px_rgba(16,185,129,0.05)] overflow-hidden">
+                    <img src="https://img.icons8.com/color/240/dinosaur.png" alt="Logo" class="w-full h-full object-contain" referrerPolicy="no-referrer" onerror="this.src='https://picsum.photos/seed/dino-logo/400/400'">
+                </div>
+                <h2 class="text-3xl font-black text-white uppercase italic tracking-tighter mb-2 bg-gradient-to-br from-white to-emerald-400 bg-clip-text text-transparent">Domínio dos Dinossauros</h2>
+                <p class="text-gray-400 text-sm font-medium">Bem-vindo ao servidor oficial da comunidade</p>
+            </div>
+
+            <div class="space-y-4">
+                <button onclick="showGuestLogin()" class="w-full py-4 bg-[#4e5058] hover:bg-[#676a74] text-white font-bold rounded-xl transition-all flex items-center justify-center gap-3 group">
+                    <i data-lucide="user" class="group-hover:scale-110 transition-transform"></i>
+                    Entrar como Visitante
+                </button>
+                <button onclick="showAdminLogin()" class="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-3 shadow-lg shadow-emerald-900/20 group">
+                    <i data-lucide="shield-check" class="group-hover:scale-110 transition-transform"></i>
+                    Acesso Administrativo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modais de Login -->
+    <div id="modal-container" class="fixed inset-0 z-[110] bg-black/80 hidden items-center justify-center p-4">
+        <!-- Login Visitante -->
+        <div id="guest-modal" class="bg-[#313338] p-6 rounded-xl w-full max-w-sm hidden animate-fade-in">
+            <h3 class="text-xl font-bold text-white mb-4">Seu Nick no Jogo</h3>
+            <div class="space-y-4">
+                <input type="text" id="guest-nick-input" placeholder="Ex: DinoMaster" class="w-full bg-[#1e1f22] p-3 rounded-lg text-white outline-none border border-white/5">
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase mb-1 block">Sua Cor</label>
+                    <input type="color" id="guest-color-input" value="#dbdee1" class="w-full h-10 bg-[#1e1f22] rounded-lg cursor-pointer border border-white/5">
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="closeModals()" class="flex-1 py-2 text-gray-400 hover:text-white transition-colors">Cancelar</button>
+                    <button onclick="submitGuestLogin()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-white font-bold transition-all shadow-lg shadow-emerald-900/20">Entrar</button>
+                </div>
+            </div>
+        </div>
+        <!-- Login Admin -->
+        <div id="admin-modal" class="bg-[#313338] p-6 rounded-xl w-full max-w-sm hidden animate-fade-in">
+            <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                <i data-lucide="shield-check" class="text-emerald-500"></i> Acesso Admin
+            </h3>
+            
+            <div class="space-y-4">
+                <div>
+                    <input type="text" id="admin-user-input" placeholder="Usuário" class="w-full bg-[#1e1f22] p-3 rounded-lg text-white outline-none mb-2 border border-white/5 focus:border-emerald-500/50 transition-colors">
+                    <input type="password" id="admin-pass-input" placeholder="Senha" class="w-full bg-[#1e1f22] p-3 rounded-lg text-white outline-none border border-white/5 focus:border-emerald-500/50 transition-colors">
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="closeModals()" class="flex-1 py-2 text-gray-400 hover:text-white transition-colors">Cancelar</button>
+                    <button onclick="submitAdminLogin()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-white font-bold transition-all shadow-lg shadow-emerald-900/20">Entrar</button>
+                </div>
+            </div>
+        </div>
+        <!-- Criar Enquete -->
+        <div id="poll-modal" class="bg-[#313338] p-6 rounded-xl w-full max-w-md hidden animate-fade-in">
+            <h3 class="text-xl font-bold text-white mb-4">Criar Enquete</h3>
+            <input type="text" id="poll-question" placeholder="Pergunta da enquete" class="w-full bg-[#1e1f22] p-3 rounded-lg text-white outline-none mb-4 border border-white/5">
+            <div id="poll-options-container" class="space-y-2 mb-4">
+                <input type="text" placeholder="Opção 1" class="poll-option-input w-full bg-[#1e1f22] p-2 rounded-lg text-white outline-none border border-white/5">
+                <input type="text" placeholder="Opção 2" class="poll-option-input w-full bg-[#1e1f22] p-2 rounded-lg text-white outline-none border border-white/5">
+            </div>
+            <div class="mb-4">
+                <label class="text-xs font-bold text-gray-400 uppercase mb-1 block">Duração</label>
+                <select id="poll-duration" class="w-full bg-[#1e1f22] p-2 rounded-lg text-white outline-none border border-white/5">
+                    <option value="600">10 Minutos</option>
+                    <option value="3600">1 Hora</option>
+                    <option value="86400" selected>24 Horas</option>
+                </select>
+            </div>
+            <button onclick="addPollOption()" class="text-xs text-emerald-400 hover:text-emerald-300 mb-4 flex items-center gap-1">
+                <i data-lucide="plus" class="w-3 h-3"></i> Adicionar Opção
+            </button>
+            <div class="flex gap-2">
+                <button onclick="closeModals()" class="flex-1 py-2 text-gray-400 hover:text-white">Cancelar</button>
+                <button onclick="submitPoll()" class="flex-1 py-2 bg-emerald-600 rounded-lg text-white font-bold">Criar</button>
+            </div>
+        </div>
+        <!-- Criar/Editar Canal -->
+        <div id="channel-modal" class="bg-[#313338] p-6 rounded-xl w-full max-w-sm hidden animate-fade-in">
+            <h3 id="channel-modal-title" class="text-xl font-bold text-white mb-4">Novo Canal</h3>
+            <input type="hidden" id="edit-channel-id">
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase mb-1 block">Nome do Canal</label>
+                    <input type="text" id="channel-name-input" placeholder="nome-do-canal" class="w-full bg-[#1e1f22] p-3 rounded-lg text-white outline-none border border-white/5">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase mb-1 block">Tipo de Canal</label>
+                    <select id="channel-type-input" class="w-full bg-[#1e1f22] p-3 rounded-lg text-white outline-none border border-white/5 text-sm">
+                        <option value="text">💬 Canal de Texto</option>
+                        <option value="stage">🎙️ Palco de Voz (Stage)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase mb-1 block">Cor do Canal</label>
+                    <input type="color" id="channel-color-input" value="#10b981" class="w-full h-10 bg-[#1e1f22] rounded-lg cursor-pointer border border-white/5">
+                </div>
+            </div>
+            <div class="flex gap-2 mt-6">
+                <button onclick="closeModals()" class="flex-1 py-2 text-gray-400 hover:text-white">Cancelar</button>
+                <button id="channel-submit-btn" onclick="submitChannel()" class="flex-1 py-2 bg-emerald-600 rounded-lg text-white font-bold">Salvar</button>
+            </div>
+        </div>
+
+        <!-- Enviar Imagem Modal -->
+        <div id="image-modal" class="bg-[#313338] p-6 rounded-xl w-full max-w-sm hidden animate-fade-in">
+            <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                <i data-lucide="image" class="text-emerald-500"></i> Enviar Imagem
+            </h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase mb-1 block">Upload do Computador</label>
+                    <button onclick="document.getElementById('image-upload-input').click()" class="w-full py-3 bg-[#4e5058] hover:bg-[#676a74] text-white font-bold rounded-lg transition-all flex items-center justify-center gap-2 border border-white/5">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        Selecionar Arquivo
+                    </button>
+                </div>
+                <div class="relative py-2">
+                    <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-white/5"></div></div>
+                    <div class="relative flex justify-center text-[10px] uppercase font-bold"><span class="bg-[#313338] px-2 text-gray-500 tracking-widest">Ou use uma URL</span></div>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase mb-1 block">URL da Imagem</label>
+                    <input type="text" id="image-url-input" placeholder="https://exemplo.com/imagem.png" class="w-full bg-[#1e1f22] p-3 rounded-lg text-white outline-none border border-white/5 focus:border-emerald-500/50 transition-colors">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase mb-1 block">Largura (ex: 300px, 50%, 100%)</label>
+                    <input type="text" id="image-width-input" value="100%" class="w-full bg-[#1e1f22] p-3 rounded-lg text-white outline-none border border-white/5 focus:border-emerald-500/50 transition-colors">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closeModals()" class="flex-1 py-2 text-gray-400 hover:text-white transition-colors">Cancelar</button>
+                    <button onclick="submitImageModal()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-white font-bold transition-all shadow-lg shadow-emerald-900/20">Enviar</button>
+                </div>
+            </div>
+        </div>
+        <!-- Enviar Vídeo Modal -->
+        <div id="video-modal" class="bg-[#313338] p-6 rounded-xl w-full max-w-sm hidden animate-fade-in">
+            <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                <i data-lucide="video" class="text-emerald-500"></i> Enviar Vídeo
+            </h3>
+            <div class="space-y-4">
+                <p class="text-[10px] text-gray-500 uppercase font-bold">Mínimo 1 minuto recomendado</p>
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase mb-1 block">Upload do Computador</label>
+                    <button onclick="document.getElementById('video-upload-input').click()" class="w-full py-3 bg-[#4e5058] hover:bg-[#676a74] text-white font-bold rounded-lg transition-all flex items-center justify-center gap-2 border border-white/5">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        Selecionar Vídeo
+                    </button>
+                </div>
+                <div class="relative py-2">
+                    <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-white/5"></div></div>
+                    <div class="relative flex justify-center text-[10px] uppercase font-bold"><span class="bg-[#313338] px-2 text-gray-500 tracking-widest">Ou use uma URL</span></div>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase mb-1 block">URL do Vídeo (YouTube/Direct)</label>
+                    <input type="text" id="video-url-input" placeholder="https://youtube.com/watch?v=..." class="w-full bg-[#1e1f22] p-3 rounded-lg text-white outline-none border border-white/5 focus:border-emerald-500/50 transition-colors">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closeModals()" class="flex-1 py-2 text-gray-400 hover:text-white transition-colors">Cancelar</button>
+                    <button onclick="submitVideoModal()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-white font-bold transition-all shadow-lg shadow-emerald-900/20">Enviar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Criar Aviso Modal -->
+        <div id="announcement-modal" class="bg-[#313338] p-6 rounded-xl w-full max-w-sm hidden animate-fade-in">
+            <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                <i data-lucide="megaphone" class="text-emerald-500"></i> Criar Aviso
+            </h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase mb-1 block">Título do Aviso</label>
+                    <input type="text" id="announcement-title" placeholder="Atenção Membros!" class="w-full bg-[#1e1f22] p-3 rounded-lg text-white outline-none border border-white/5">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase mb-1 block">Mensagem</label>
+                    <textarea id="announcement-message" placeholder="Escreva o aviso aqui..." class="w-full bg-[#1e1f22] p-3 rounded-lg text-white outline-none border border-white/5 h-24 resize-none"></textarea>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closeModals()" class="flex-1 py-2 text-gray-400 hover:text-white transition-colors">Cancelar</button>
+                    <button onclick="submitAnnouncement()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-lg text-white font-bold transition-all shadow-lg shadow-emerald-900/20">Publicar Aviso</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ver Reações Modal -->
+        <div id="reactions-detail-modal" class="bg-[#313338] p-6 rounded-xl w-full max-w-xs hidden animate-fade-in">
+            <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                <i data-lucide="smile" class="text-emerald-500 w-4 h-4"></i> Quem reagiu
+            </h3>
+            <div id="reactions-detail-list" class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar">
+                <!-- Lista via JS -->
+            </div>
+            <button onclick="closeModals()" class="w-full mt-4 py-2 text-gray-400 hover:text-white text-xs">Fechar</button>
+        </div>
+
+        <!-- Painel Admin -->
+        <div id="admin-panel-modal" class="bg-[#313338] p-6 rounded-xl w-full max-w-2xl hidden animate-fade-in flex flex-col max-h-[80vh]">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i data-lucide="shield" class="text-emerald-500"></i> Gerenciamento de Usuários
+                </h3>
+                <div class="flex items-center gap-2">
+                    <button onclick="openAdminPanel()" class="p-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors" title="Atualizar">
+                        <i data-lucide="rotate-cw" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="closeModals()" class="p-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto custom-scrollbar pr-2">
+                <table class="w-full text-left">
+                    <thead class="text-[10px] uppercase font-bold text-gray-500 border-b border-white/5">
+                        <tr>
+                            <th class="pb-2">ID</th>
+                            <th class="pb-2">Nick</th>
+                            <th class="pb-2">Papel</th>
+                            <th class="pb-2">Status</th>
+                            <th class="pb-2 text-right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-users-list" class="text-sm">
+                        <!-- Lista via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Modal de Renomear -->
+        <div id="rename-modal" class="bg-[#313338] p-6 rounded-xl w-full max-w-sm hidden animate-fade-in">
+            <h3 class="text-xl font-bold text-white mb-4">Renomear Usuário</h3>
+            <input type="hidden" id="rename-user-id">
+            <input type="text" id="rename-new-nick" placeholder="Novo Nick" class="w-full bg-[#1e1f22] p-3 rounded-lg text-white outline-none border border-white/5 mb-4">
+            <div class="flex gap-2">
+                <button onclick="closeModals()" class="flex-1 py-2 text-gray-400 hover:text-white">Cancelar</button>
+                <button onclick="submitRename()" class="flex-1 py-2 bg-emerald-600 rounded-lg text-white font-bold">Salvar</button>
+            </div>
+        </div>
+
+        <!-- Modal de Confirmação -->
+        <div id="confirm-modal" class="bg-[#313338] p-6 rounded-xl w-full max-w-sm hidden animate-fade-in">
+            <h3 class="text-xl font-bold text-white mb-2">Tem certeza?</h3>
+            <p id="confirm-message" class="text-gray-400 text-sm mb-6">Esta ação não pode ser desfeita.</p>
+            <div class="flex gap-2">
+                <button onclick="closeModals()" class="flex-1 py-2 text-gray-400 hover:text-white">Cancelar</button>
+                <button id="confirm-action-btn" class="flex-1 py-2 bg-red-600 rounded-lg text-white font-bold">Confirmar</button>
+            </div>
+        </div>
+        <!-- Modal de Segurança para Visitantes -->
+        <div id="security-modal" class="bg-[#313338] p-6 rounded-xl w-full max-w-md hidden animate-fade-in">
+            <div class="w-16 h-16 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-4 text-emerald-400">
+                <i data-lucide="shield-alert" class="w-10 h-10"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2 text-center">Aviso de Segurança</h3>
+            <p class="text-gray-400 text-sm mb-6 text-center">Você está entrando como visitante. Para sua segurança e da comunidade, suas ações são limitadas. Você pode visualizar mensagens, reagir e votar em enquetes. Mensagens e links são restritos a administradores.</p>
+            <button onclick="closeModals()" class="w-full py-3 bg-emerald-600 rounded-lg text-white font-bold hover:bg-emerald-500 transition-colors">Entendi</button>
+        </div>
+        <!-- Configurações de Perfil -->
+        <div id="settings-modal" class="bg-[#313338] p-6 rounded-xl w-full max-w-sm hidden animate-fade-in">
+            <h3 class="text-xl font-bold text-white mb-4">Configurações de Perfil</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-gray-400 uppercase mb-1 block">Cor do Nome</label>
+                    <input type="color" id="user-color-input" class="w-full h-10 bg-[#1e1f22] rounded-lg cursor-pointer border border-white/5">
+                </div>
+                <div id="admin-only-settings" class="hidden space-y-4 pt-4 border-t border-white/5">
+                    <label class="text-xs font-bold text-emerald-400 uppercase mb-1 block">Configurações de Texto</label>
+                    <div>
+                        <label class="text-[10px] text-gray-500 uppercase mb-1 block">Fonte</label>
+                        <select id="user-font-input" class="w-full bg-[#1e1f22] p-2 rounded-lg text-white outline-none border border-white/5 text-sm">
+                            <option value="'Inter', sans-serif">Padrão (Inter)</option>
+                            <option value="'Courier New', Courier, monospace">Monospace</option>
+                            <option value="'Georgia', serif">Serifada</option>
+                            <option value="'Comic Sans MS', cursive">Divertida</option>
+                            <option value="'Bangers', cursive">Dino (Bangers)</option>
+                        </select>
+                    </div>
+                    <div class="flex gap-4">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="user-bold-input" class="rounded border-white/10 bg-[#1e1f22] text-emerald-600">
+                            <span class="text-xs text-gray-300">Negrito</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="user-italic-input" class="rounded border-white/10 bg-[#1e1f22] text-emerald-600">
+                            <span class="text-xs text-gray-300">Itálico</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-2 mt-6">
+                <button onclick="closeModals()" class="flex-1 py-2 text-gray-400 hover:text-white">Fechar</button>
+                <button onclick="saveProfileSettings()" class="flex-1 py-2 bg-emerald-600 rounded-lg text-white font-bold">Salvar</button>
+            </div>
+        </div>
+        <!-- Toast Notification -->
+        <div id="toast" class="fixed bottom-4 right-4 z-[200] bg-[#1e1f22] border border-white/10 p-4 rounded-xl shadow-2xl hidden animate-fade-in">
+            <div class="flex items-center gap-3">
+                <div id="toast-icon" class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+                    <i data-lucide="check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div id="toast-title" class="text-sm font-bold text-white">Sucesso</div>
+                    <div id="toast-message" class="text-xs text-gray-400">Ação concluída.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interface Principal -->
+    <div id="app-container" class="flex-1 flex overflow-hidden">
+        <!-- Barra de Servidores (Estilo Discord) -->
+        <div id="server-bar" class="w-[72px] bg-[#1e1f22] flex flex-col items-center py-4 gap-4 shrink-0 border-r border-black/10 select-none">
+            <!-- Dino Guild -->
+            <button onclick="switchServer('dino')" id="srv-dino" class="relative group w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center transition-all cursor-pointer font-bold text-xl border border-emerald-500/40 active-server-indicator hover:rounded-2xl hover:bg-emerald-500/20">
+                🦖
+                <span class="absolute left-16 bg-[#111214] text-white text-xs px-2 py-1.5 rounded shadow-lg whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 font-black z-[1000] scale-95 group-hover:scale-100">Domínio Dino</span>
+            </button>
+            
+            <!-- Separator -->
+            <div class="w-8 h-[2px] bg-white/5 rounded"></div>
+
+            <!-- Cheetah Guild -->
+            <button onclick="switchServer('cheetah')" id="srv-cheetah" class="relative group w-12 h-12 rounded-3xl bg-amber-500/5 text-amber-500 flex items-center justify-center transition-all cursor-pointer font-bold text-xl border border-amber-500/10 hover:rounded-2xl hover:bg-amber-500/10 hover:text-amber-400">
+                🐆
+                <span class="absolute left-16 bg-[#111214] text-white text-xs px-2 py-1.5 rounded shadow-lg whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 font-black z-[1000] scale-95 group-hover:scale-100">Domínio Cheetah</span>
+            </button>
+        </div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-50 w-64 bg-[#2b2d31] flex flex-col border-r border-black/20 transition-transform duration-300 -translate-x-full md:translate-x-0">
+            <div class="p-4 shadow-sm flex items-center justify-between bg-[#2b2d31] z-10 border-b border-black/10">
+                <h1 id="server-name-display" class="font-black text-emerald-400 italic tracking-tighter uppercase text-sm truncate">🦖 Domínio Dino</h1>
+                <button onclick="toggleSidebar()" class="md:hidden text-gray-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-3 space-y-4 custom-scrollbar">
+                <div id="admin-panel-btn" class="hidden mb-2">
+                    <button onclick="openAdminPanel()" class="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-sm font-bold text-emerald-400 bg-emerald-500/5 hover:bg-emerald-500/10 border border-emerald-500/20 transition-all shadow-sm">
+                        <i data-lucide="shield" class="w-4 h-4"></i>
+                        Painel de Controle
+                    </button>
+                </div>
+
+                <div>
+                    <div class="text-xs font-bold text-gray-400 uppercase px-2 mb-2 flex items-center justify-between">
+                        Canais
+                        <button id="add-channel-btn" onclick="toggleChannelModal()" class="p-1 text-gray-400 hover:text-white hidden cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div id="channels-list" class="space-y-1">
+                        <!-- Canais via JS -->
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-xs font-bold text-gray-400 uppercase px-2 mb-2 flex items-center justify-between">
+                        Online — <span id="online-count-sidebar">0</span>
+                    </div>
+                    <div id="online-list" class="space-y-1 px-2">
+                        <!-- Lista de online via JS -->
+                    </div>
+                </div>
+            </div>
+            <div class="p-3 bg-[#232428] flex items-center gap-3">
+                <button onclick="toggleSettingsModal()" id="user-avatar" class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold text-xs uppercase overflow-hidden hover:opacity-80 transition-opacity">
+                    <img src="https://img.icons8.com/color/96/dinosaur.png" class="w-full h-full object-cover" referrerPolicy="no-referrer">
+                </button>
+                <div class="flex-1 overflow-hidden">
+                    <div id="user-name-display" class="text-sm font-bold text-white truncate">Usuário</div>
+                    <div id="user-role-display" class="text-[10px] text-gray-400 uppercase font-black tracking-widest">Membro</div>
+                </div>
+                <button onclick="logout()" class="text-gray-400 hover:text-red-400"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+            </div>
+        </aside>
+
+        <!-- Chat Principal -->
+        <main class="flex-1 flex flex-col bg-[#313338] min-w-0 relative">
+            <!-- Barra de Avisos -->
+            <div id="announcement-bar" class="hidden absolute top-0 left-0 right-0 z-50 bg-emerald-600 text-white p-3 shadow-lg flex items-center justify-between animate-fade-in">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <i data-lucide="megaphone" class="shrink-0 w-5 h-5"></i>
+                    <div class="min-w-0">
+                        <p id="announcement-bar-title" class="font-bold text-sm truncate"></p>
+                        <p id="announcement-bar-message" class="text-xs opacity-90 truncate"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="delete-announcement-btn" class="hidden p-1 hover:bg-black/10 rounded transition-colors" title="Apagar para todos">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="hideAnnouncement()" class="p-1 hover:bg-black/10 rounded transition-colors" title="Fechar">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            <header class="h-12 border-b border-black/20 flex items-center px-4 justify-between shadow-sm shrink-0">
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleSidebar()" class="md:hidden text-gray-400 mr-2"><i data-lucide="menu" class="w-6 h-6"></i></button>
+                    <i data-lucide="hash" class="w-5 h-5" id="active-channel-icon"></i>
+                    <span id="active-channel-name" class="font-bold text-white">geral</span>
+                </div>
+                <div class="flex items-center gap-4 text-gray-400">
+                    <button id="admin-header-btn" onclick="openAdminPanel()" class="hidden p-1.5 text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition-colors" title="Painel de Controle">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                    </button>
+                    <div class="flex items-center gap-1 text-xs font-medium">
+                        <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                        <span id="online-count">0</span> Online
+                    </div>
+                </div>
+            </header>
+
+            <div id="messages-container" class="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar flex flex-col">
+                <!-- Mensagens via JS -->
+                <div class="mt-auto text-center py-10 opacity-30">
+                    <i data-lucide="message-square" class="w-12 h-12 mx-auto mb-2"></i>
+                    <p>Início do histórico de mensagens</p>
+                </div>
+            </div>
+
+            <!-- Interface do Palco de Voz (Stage) -->
+            <div id="stage-active-view" class="hidden flex-1 flex flex-col bg-[#111214] overflow-hidden select-none relative">
+                <!-- Background ambient glow -->
+                <div class="absolute inset-0 bg-gradient-to-b from-[#1a1c1e] to-[#0f1011] opacity-60 pointer-events-none"></div>
+                
+                <div class="flex-1 overflow-y-auto p-6 z-10 custom-scrollbar flex flex-col gap-6">
+                    <!-- Status Header -->
+                    <div class="flex items-center justify-between p-4 bg-[#2b2d31]/40 border border-white/5 rounded-xl backdrop-blur-md">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full brand-bg text-white flex items-center justify-center font-bold text-lg animate-pulse">
+                                🎙️
+                            </div>
+                            <div>
+                                <h4 class="font-black text-white text-base">Palco Principal Ativo</h4>
+                                <p class="text-xs text-gray-400 font-medium">Os administradores controlam quem pode falar.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs px-2.5 py-1 bg-[#1e1f22]/60 rounded-full text-gray-300 font-semibold flex items-center gap-1 border border-white/5">
+                                <span class="w-2 h-2 bg-rose-500 rounded-full animate-ping"></span>
+                                <span id="stage-listeners-count">0</span> Ouvindo
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Seção 1: No Palco (Speakers) -->
+                    <div>
+                        <h5 class="text-xs font-black text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full brand-bg"></span> No Palco — <span id="stage-speakers-count">0</span>
+                        </h5>
+                        <div id="stage-speakers-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                            <!-- Cards de Speakers via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Seção 2: Pedidos para Falar -->
+                    <div id="stage-requests-section" class="hidden">
+                        <h5 class="text-xs font-black text-yellow-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                            <i data-lucide="hand" class="w-4 h-4 text-yellow-500"></i> Pedidos de Voz pendentes — <span id="stage-requests-count">0</span>
+                        </h5>
+                        <div id="stage-requests-list" class="flex flex-col gap-2 p-3 bg-yellow-500/5 rounded-xl border border-yellow-500/10">
+                            <!-- Pedidos de voz com botões aceitar/recusar -->
+                        </div>
+                    </div>
+
+                    <!-- Seção 3: Na Plateia (Audience) -->
+                    <div class="flex-1 flex flex-col min-h-[150px]">
+                        <h5 class="text-xs font-black text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-gray-500"></span> Na Plateia — <span id="stage-audience-count-label">0</span>
+                        </h5>
+                        <div id="stage-audience-list" class="flex flex-wrap gap-3 p-4 bg-[#2b2d31]/10 rounded-xl border border-white/5">
+                            <!-- Pequenos avatares de ouvintes -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barra de Controle do Palco -->
+                <div class="bg-[#1e1f22]/90 border-t border-white/5 p-4 z-10 flex flex-col sm:flex-row items-center justify-between gap-4 backdrop-blur-md">
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-1.5 text-xs text-gray-400 font-semibold bg-[#2b2d31]/60 px-3 py-1.5 rounded-lg border border-white/5">
+                            <i data-lucide="shield" class="w-3.5 h-3.5 brand-text"></i>
+                            Sua permissão: <span id="stage-user-permission-status" class="font-extrabold text-white">Ouvinte</span>
+                        </div>
+                        <div id="stage-bg-resilience" class="text-[10px] text-emerald-400 font-medium px-2 py-0.5 bg-emerald-500/10 rounded border border-emerald-500/20 animate-pulse flex items-center gap-1 select-none">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> background_ok
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <!-- Pedir para Falar (Para Guests) -->
+                        <button id="stage-join-btn" onclick="requestToSpeak()" class="hidden px-4 py-2 text-xs font-extrabold text-white bg-amber-600 hover:bg-amber-500 rounded-lg transition-all flex items-center gap-2 shadow-lg shadow-amber-900/10 cursor-pointer">
+                            <i data-lucide="hand" class="w-4 h-4"></i>
+                            Pedir para Falar
+                        </button>
+                        
+                        <!-- Mute local (Apenas se for Speaker) -->
+                        <button id="stage-mute-btn" onclick="toggleStageMute()" class="hidden px-4 py-2 text-xs font-extrabold text-white bg-red-600 hover:bg-red-500 disabled:opacity-50 disabled:pointer-events-none rounded-lg transition-all flex items-center gap-2 shadow-lg cursor-pointer font-bold">
+                            <i data-lucide="mic-off" class="w-4 h-4 text-white"></i>
+                            microfone desmutar
+                        </button>
+
+                        <!-- Sair da Call -->
+                        <button onclick="leaveStageCall()" class="px-4 py-2 text-xs font-extrabold text-gray-300 hover:text-white bg-[#2b2d31] hover:bg-[#383a40] rounded-lg border border-white/5 transition-colors flex items-center gap-2 cursor-pointer shadow-sm font-bold">
+                            <i data-lucide="phone-off" class="w-4 h-4 text-white"></i>
+                            Desconectar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input de Arquivo Oculto -->
+            <input type="file" id="image-upload-input" class="hidden" accept="image/*" onchange="handleImageUpload(event)">
+            <input type="file" id="video-upload-input" class="hidden" accept="video/*" onchange="handleVideoUpload(event)">
+
+            <!-- Área de Input -->
+            <div class="p-4 shrink-0">
+                <div id="input-area">
+                    <div id="input-wrapper" class="bg-[#383a40] rounded-lg p-2 flex flex-col gap-2">
+                        <div class="flex items-center gap-2">
+                            <button id="poll-btn" onclick="togglePollModal()" class="p-2 text-gray-400 hover:text-white" title="Criar Enquete"><i data-lucide="bar-chart-3" class="w-6 h-6"></i></button>
+                            <button id="image-btn" onclick="sendImage()" class="p-2 text-gray-400 hover:text-white" title="Enviar Imagem"><i data-lucide="image" class="w-6 h-6"></i></button>
+                            <button id="video-btn" onclick="sendVideo()" class="p-2 text-gray-400 hover:text-white" title="Enviar Vídeo"><i data-lucide="video" class="w-6 h-6"></i></button>
+                            <button id="announcement-btn" onclick="toggleAnnouncementModal()" class="p-2 text-gray-400 hover:text-white hidden" title="Aviso Administrativo"><i data-lucide="megaphone" class="w-6 h-6"></i></button>
+                            <textarea id="message-input" placeholder="Conversar..." class="flex-1 bg-transparent text-white outline-none py-2 resize-none custom-scrollbar" rows="1"></textarea>
+                            <button id="send-btn" onclick="sendMessage()" class="p-2 text-emerald-400 hover:text-emerald-300"><i data-lucide="send" class="w-6 h-6"></i></button>
+                        </div>
+                    </div>
+                    <div id="guest-warning" class="hidden bg-[#383a40] rounded-lg p-3 text-center text-gray-400 text-sm border border-white/5">
+                        Você está logado como visitante. Você pode reagir, votar em enquetes e clicar em links!
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Firebase SDK via CDN -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp, doc, setDoc, getDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+
+        // Configuração do Firebase
+        const firebaseConfig = {
+            projectId: "gen-lang-client-0525941598",
+            appId: "1:329759996406:web:d60cc17ea28250bafeefd7",
+            apiKey: "AIzaSyD_Ga61Cr9sFqq7RMdQQEjl4EK5Ey3Etz0",
+            authDomain: "gen-lang-client-0525941598.firebaseapp.com",
+            firestoreDatabaseId: "ai-studio-374669a3-cf15-4764-957e-829214351474",
+            storageBucket: "gen-lang-client-0525941598.firebasestorage.app"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+        const storage = getStorage(app);
+
+        // Error Handling
+        const OperationType = {
+            CREATE: 'create',
+            UPDATE: 'update',
+            DELETE: 'delete',
+            LIST: 'list',
+            GET: 'get',
+            WRITE: 'write',
+        };
+
+        function handleFirestoreError(error, operationType, path) {
+            const errInfo = {
+                error: error instanceof Error ? error.message : String(error),
+                code: error.code || 'unknown',
+                operationType,
+                path
+            };
+            console.error('Firestore Error Details:', JSON.stringify(errInfo, null, 2));
+        }
+
+        const updateIcons = () => {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        };
+        window.updateIcons = updateIcons;
+
+        // Estado Global
+        const ADMIN_SECRET = "DINO_MASTER_KEY_2026";
+        let currentUser = localStorage.getItem('dino_user') || null;
+        let guestNick = localStorage.getItem('dino_guest_nick') || null;
+        let isAdmin = localStorage.getItem('dino_is_admin') === 'true';
+        let activeChannelId = '';
+        let channels = [];
+        let presenceMap = {};
+        let openEmojiPickerId = null;
+        let userColor = localStorage.getItem('dino_user_color') || '#818cf8';
+        let userFont = localStorage.getItem('dino_user_font') || "'Inter', sans-serif";
+        let userBold = localStorage.getItem('dino_user_bold') === 'true';
+        let userItalic = localStorage.getItem('dino_user_italic') === 'true';
+        let userId = localStorage.getItem('dino_user_id') || 'user_' + Math.random().toString(36).substr(2, 9);
+        localStorage.setItem('dino_user_id', userId);
+        let userNumber = localStorage.getItem('dino_user_number') || null;
+        let isBanned = false;
+
+        let presenceTimeout = null;
+        let offlineUsers = {}; // { userId: timestamp }
+
+        const ADMINS = { 'VIANATV': '@12345678910V', 'LELO': '@12345678910L', 'DAN': '@12345678910D' };
+
+        // Funções Globais
+        const renderContent = (content) => {
+            if (!content) return '';
+            const urlRegex = /(https?:\/\/[^\s]+)/g;
+            return content.replace(urlRegex, (url) => {
+                const isImage = url.match(/\.(jpeg|jpg|gif|png|webp|svg|bmp|ico)/i) || 
+                               url.includes('picsum.photos') || 
+                               url.includes('imgur.com') ||
+                               url.includes('firebasestorage.googleapis.com') ||
+                               url.includes('googleusercontent.com') ||
+                               url.includes('discordapp.com') ||
+                               url.includes('fbcdn.net') ||
+                               url.includes('twimg.com') ||
+                               url.includes('cloudinary.com') ||
+                               url.includes('images.unsplash.com');
+                
+                const isVideo = url.match(/\.(mp4|webm|ogg|mov)/i) || 
+                               url.includes('youtube.com') || 
+                               url.includes('youtu.be');
+
+                if (isImage) {
+                    return `<div class="mt-2 min-h-[100px] bg-black/10 rounded-lg flex items-center justify-center overflow-hidden border border-white/5">
+                        <img src="${url}" class="rounded-lg max-w-full max-h-96 object-contain" referrerPolicy="no-referrer" onerror="this.parentElement.innerHTML='<div class=\\\'p-6 text-xs text-gray-500 flex flex-col items-center gap-2 bg-[#2b2d31] w-full\\\'><i data-lucide=\\\'image-off\\\' class=\\\'w-8 h-8 opacity-20\\\'></i><span class=\\\'font-medium\\\'>Imagem indisponível</span><a href=\\\''+this.src+'\\\' target=\\\'_blank\\\' class=\\\'text-blue-400 hover:underline mt-1\\\'>Tentar abrir em nova aba</a></div>'; updateIcons();">
+                    </div><a href="${url}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline break-all text-[10px] mt-1 block opacity-50 hover:opacity-100 transition-opacity">${url}</a>`;
+                }
+
+                if (isVideo) {
+                    let thumbUrl = 'https://img.icons8.com/color/96/video.png';
+                    if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                        const videoId = url.split('v=')[1] || url.split('/').pop().split('?')[0];
+                        thumbUrl = `https://img.youtube.com/vi/${videoId}/0.jpg`;
+                    }
+                    return `<div class="mt-2 min-h-[100px] bg-black/10 rounded-lg flex items-center justify-center overflow-hidden relative group/video">
+                        <img src="${thumbUrl}" class="rounded-lg max-w-full max-h-96 object-contain opacity-50 group-hover/video:opacity-70 transition-opacity" referrerPolicy="no-referrer">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <a href="${url}" target="_blank" class="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center text-white shadow-lg transform group-hover/video:scale-110 transition-transform">
+                                <i data-lucide="play" class="w-6 h-6 fill-current"></i>
+                            </a>
+                        </div>
+                        <div class="absolute bottom-2 left-2 bg-black/60 px-2 py-1 rounded text-[10px] text-white font-bold uppercase tracking-widest">Vídeo</div>
+                    </div><a href="${url}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline break-all text-xs mt-1 block">${url}</a>`;
+                }
+
+                return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline break-all">${url}</a>`;
+            });
+        };
+        window.renderContent = renderContent;
+
+        const renderMessages = (msgs) => {
+            const container = document.getElementById('messages-container');
+            
+            if (msgs.length === 0) {
+                container.innerHTML = '<div class="mt-auto text-center py-10 opacity-30"><i data-lucide="message-square" class="w-12 h-12 mx-auto mb-2"></i><p>Nenhuma mensagem aqui ainda.</p></div>';
+                updateIcons();
+                return;
+            }
+
+            // Preservar scroll se estiver no fundo
+            const isAtBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 100;
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'mt-auto w-full';
+
+            msgs.forEach(m => {
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'group flex gap-4 px-4 py-2 hover:bg-[#2e3035] transition-colors relative mt-2 rounded-md w-full';
+                
+                const timestamp = m.timestamp?.toMillis ? m.timestamp.toMillis() : (typeof m.timestamp === 'number' ? m.timestamp : Date.now());
+                const date = new Date(timestamp).toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                const authorColor = m.authorColor || (m.authorUID?.startsWith('user_') ? '#10b981' : '#818cf8');
+                
+                // Estilos do autor (apenas para admins)
+                const fontStyle = m.authorFont ? `font-family: ${m.authorFont};` : '';
+                const fontWeight = m.authorBold ? 'font-weight: bold;' : '';
+                const fontItalic = m.authorItalic ? 'font-style: italic;' : '';
+                const authorStyle = `${fontStyle} ${fontWeight} ${fontItalic}`;
+
+                // Foto de perfil: Dinossauro para todos
+                const avatarContent = `<img src="https://img.icons8.com/color/96/dinosaur.png" class="w-full h-full object-cover rounded-full" referrerPolicy="no-referrer">`;
+
+                msgDiv.innerHTML = `
+                    <div class="w-10 h-10 rounded-full bg-indigo-500 shrink-0 flex items-center justify-center text-white font-bold text-lg mt-1 overflow-hidden">${avatarContent}</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-baseline gap-2">
+                            <span class="font-bold text-sm" style="color: ${authorColor}; ${authorStyle}">${m.author}${m.authorNumber ? `-ID:${String(m.authorNumber).padStart(2, '0')}` : ''}</span>
+                            <span class="text-[10px] text-gray-500 font-medium">${date}</span>
+                        </div>
+                        <div class="text-sm mt-0.5 break-words whitespace-pre-wrap" style="color: ${authorColor}; ${authorStyle}">${renderContent(m.content)}</div>
+                        ${m.imageUrl ? `<div class="mt-2 min-h-[100px] bg-black/10 rounded-lg flex items-center justify-center overflow-hidden border border-white/5" style="width: ${m.imageWidth || '100%'}; max-width: 100%;">
+                            <img src="${m.imageUrl}" class="rounded-lg max-h-96 object-contain" referrerPolicy="no-referrer" onerror="this.parentElement.innerHTML='<div class=\\\'p-6 text-xs text-gray-500 flex flex-col items-center gap-2 bg-[#2b2d31] w-full\\\'><i data-lucide=\\\'image-off\\\' class=\\\'w-8 h-8 opacity-20\\\'></i><span class=\\\'font-medium\\\'>Imagem indisponível</span><a href=\\\''+this.src+'\\\' target=\\\'_blank\\\' class=\\\'text-blue-400 hover:underline mt-1\\\'>Tentar abrir em nova aba</a></div>'; updateIcons();">
+                        </div><a href="${m.imageUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline break-all text-[10px] mt-1 block opacity-50 hover:opacity-100 transition-opacity">${m.imageUrl}</a>` : ''}
+                        
+                        ${m.videoUrl ? `
+                            <div class="mt-2 min-h-[100px] bg-black/10 rounded-lg flex items-center justify-center overflow-hidden relative group/video" style="width: ${m.videoWidth || '100%'}; max-width: 100%;">
+                                ${isAdmin ? `
+                                    <video src="${m.videoUrl}" class="rounded-lg max-h-96 w-full object-contain" controls></video>
+                                ` : `
+                                    <img src="https://img.icons8.com/color/96/video.png" class="rounded-lg max-w-full max-h-96 object-contain opacity-50" referrerPolicy="no-referrer">
+                                    <div class="absolute inset-0 flex items-center justify-center">
+                                        <a href="${m.videoUrl}" target="_blank" class="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center text-white shadow-lg transform group-hover/video:scale-110 transition-transform">
+                                            <i data-lucide="play" class="w-6 h-6 fill-current"></i>
+                                        </a>
+                                    </div>
+                                `}
+                                <div class="absolute top-2 left-2 bg-emerald-500/80 px-2 py-1 rounded text-[10px] text-white font-bold uppercase tracking-widest">Vídeo Upload</div>
+                            </div>
+                        ` : ''}
+                        
+                        ${m.poll ? `
+                            <div class="mt-3 bg-[#2b2d31] rounded-lg p-3 border border-white/5 max-w-md">
+                                <div class="font-bold text-white mb-1 flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400"></i>
+                                        ${m.poll.question}
+                                    </div>
+                                    ${m.poll.expiresAt && Date.now() > m.poll.expiresAt ? '<span class="text-[10px] bg-red-500/20 text-red-400 px-1.5 py-0.5 rounded uppercase font-bold">Encerrada</span>' : '<span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded uppercase font-bold">Ativa</span>'}
+                                </div>
+                                <div class="text-[10px] text-gray-500 mb-3 italic">Duração: ${m.poll.durationLabel || '24 horas'}</div>
+                                <div class="space-y-2">
+                                    ${m.poll.options.map((opt, idx) => {
+                                        const votes = m.poll.votes[idx] || [];
+                                        const totalVotes = Object.values(m.poll.votes).reduce((acc, v) => acc + v.length, 0);
+                                        const percentage = totalVotes > 0 ? Math.round((votes.length / totalVotes) * 100) : 0;
+                                        const hasVoted = votes.includes(userId);
+                                        const isExpired = m.poll.expiresAt && Date.now() > m.poll.expiresAt;
+                                        return `
+                                            <button onclick="${isExpired ? '' : `handleVote('${m.id}', ${idx})`}" 
+                                                oncontextmenu="event.preventDefault(); showPollVotesDetail('${m.id}', ${idx})"
+                                                class="w-full relative h-10 rounded-md overflow-hidden bg-[#1e1f22] ${isExpired ? 'cursor-default' : 'hover:bg-[#232428]'} transition-all border border-white/5 group/poll">
+                                                <div class="absolute inset-y-0 left-0 bg-emerald-500/20 transition-all duration-500" style="width: ${percentage}%"></div>
+                                                <div class="absolute inset-0 flex items-center justify-between px-3 text-sm">
+                                                    <span class="font-medium ${hasVoted ? 'text-emerald-400' : 'text-gray-300'}">${opt}</span>
+                                                    <span class="text-xs text-gray-500 font-bold">${percentage}% (${votes.length})</span>
+                                                </div>
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <div class="flex flex-wrap gap-1 mt-2 reactions-container">
+                            ${Object.entries(m.reactions || {}).map(([emoji, users]) => {
+                                if (users.length === 0) return '';
+                                const hasReacted = users.includes(userId);
+                                return `
+                                    <button onclick="handleReaction('${m.id}', '${emoji}')" 
+                                        oncontextmenu="event.preventDefault(); showReactionsDetail('${m.id}', '${emoji}')"
+                                        class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#1e1f22] border ${hasReacted ? 'border-emerald-500/50 bg-emerald-500/10' : 'border-white/5'} hover:bg-[#2b2d31] transition-colors group/reaction relative">
+                                        <span class="text-xs">${emoji}</span>
+                                        <span class="text-[10px] font-bold ${hasReacted ? 'text-emerald-400' : 'text-gray-500'}">${users.length}</span>
+                                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black text-[9px] text-white rounded opacity-0 group-hover/reaction:opacity-100 pointer-events-none whitespace-nowrap z-50">Clique direito para ver quem</div>
+                                    </button>
+                                `;
+                            }).join('')}
+                            <div class="relative emoji-picker-container">
+                                <button onclick="toggleEmojiPicker(event, '${m.id}')" class="p-1 text-gray-500 hover:text-gray-300 transition-colors"><i data-lucide="smile" class="w-4 h-4"></i></button>
+                                <div id="emoji-picker-${m.id}" class="absolute bottom-full left-0 mb-1 ${openEmojiPickerId === m.id ? '' : 'hidden'} flex flex-col z-50">
+                                    <div class="bg-[#1e1f22] border border-white/10 rounded-lg p-1 shadow-xl flex gap-1">
+                                        ${['✅', '❌', '😄', '😍', '😭', '😡'].map(emoji => `
+                                            <button onclick="event.stopPropagation(); handleReaction('${m.id}', '${emoji}'); toggleEmojiPicker(null, '${m.id}')" class="p-1.5 hover:bg-white/5 rounded transition-colors text-lg leading-none">${emoji}</button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    ${isAdmin ? `<button class="absolute right-4 top-2 opacity-0 group-hover:opacity-100 p-1 text-gray-500 hover:text-red-400 delete-btn" data-id="${m.id}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                `;
+                wrapper.appendChild(msgDiv);
+            });
+
+            container.innerHTML = '';
+            container.appendChild(wrapper);
+
+            // Adicionar event listeners para botões de deletar
+            container.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    deleteMessage(btn.dataset.id);
+                };
+            });
+
+            updateIcons();
+            if (isAtBottom) container.scrollTop = container.scrollHeight;
+        };
+        window.renderMessages = renderMessages;
+
+        let unsubscribeMessages = null;
+        const switchChannel = (id) => {
+            activeChannelId = id;
+            const channel = channels.find(c => c.id === id);
+            if (channel) {
+                document.getElementById('active-channel-name').innerText = channel.name;
+                const icon = document.getElementById('active-channel-icon');
+                if (icon) icon.style.color = channel.color || '#94a3b8';
+            }
+            renderChannels();
+            
+            if (unsubscribeMessages) unsubscribeMessages();
+            
+            const q = query(collection(db, 'messages'), orderBy('timestamp', 'asc'));
+            unsubscribeMessages = onSnapshot(q, (snapshot) => {
+                const msgs = snapshot.docs
+                    .map(d => ({ id: d.id, ...d.data() }))
+                    .filter(m => m.channelId === activeChannelId);
+                renderMessages(msgs);
+            }, (error) => {
+                console.error("Erro ao carregar mensagens:", error);
+            });
+        };
+        window.switchChannel = switchChannel;
+
+        const renderChannels = () => {
+            const list = document.getElementById('channels-list');
+            list.innerHTML = '';
+            
+            const filtered = channels.filter(ch => {
+                const sId = ch.serverId || 'dino';
+                return sId === activeServerId;
+            });
+
+            filtered.forEach(ch => {
+                const isStage = ch.type === 'stage';
+                const div = document.createElement('div');
+                div.className = `flex items-center gap-2 px-2 py-1.5 rounded-md transition-colors group ${activeChannelId === ch.id ? 'bg-[#404249] text-white' : 'text-gray-400 hover:bg-[#383a40] hover:text-gray-200'}`;
+                const hashColor = ch.color || '#94a3b8';
+                
+                const iconHtml = isStage 
+                    ? `<i data-lucide="mic" class="w-4 h-4" style="color: ${hashColor}"></i>` 
+                    : `<i data-lucide="hash" class="w-4 h-4" style="color: ${hashColor}"></i>`;
+
+                div.innerHTML = `
+                    <div class="flex items-center gap-2 flex-1 cursor-pointer truncate" onclick="switchChannel('${ch.id}')">
+                        ${iconHtml}
+                        <span class="truncate" style="color: ${activeChannelId === ch.id ? '#fff' : hashColor}">${ch.name}</span>
+                        ${isStage ? `<span class="text-[9px] px-1 bg-rose-500/10 text-rose-400 font-extrabold border border-rose-500/20 rounded uppercase select-none tracking-wide h-4 flex items-center shrink-0">Palco</span>` : ''}
+                    </div>
+                    ${isAdmin ? `
+                        <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button onclick="toggleChannelModal('${ch.id}')" class="p-1 hover:text-white"><i data-lucide="settings" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="deleteChannel('${ch.id}')" class="p-1 hover:text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    ` : ''}
+                `;
+                list.appendChild(div);
+            });
+            updateIcons();
+        };
+        window.renderChannels = renderChannels;
+
+
+        const deleteMessage = async (id) => {
+            console.log("Iniciando processo de exclusão da mensagem:", id);
+            if (!isAdmin) {
+                showToast("Acesso Negado", "Somente administradores podem apagar mensagens.", "error");
+                return;
+            }
+
+            const modal = document.getElementById('confirm-modal');
+            const msg = document.getElementById('confirm-message');
+            const btn = document.getElementById('confirm-action-btn');
+            
+            msg.innerText = "Tem certeza que deseja apagar esta mensagem permanentemente?";
+            document.getElementById('modal-container').style.display = 'flex';
+            modal.style.display = 'block';
+            
+            btn.onclick = async () => {
+                const originalText = btn.innerText;
+                btn.innerText = "Apagando...";
+                btn.disabled = true;
+                
+                try {
+                    await deleteDoc(doc(db, 'messages', id));
+                    console.log("Mensagem apagada com sucesso!");
+                    showToast("Sucesso", "Mensagem removida.");
+                    closeModals();
+                } catch (e) {
+                    console.error("Erro ao apagar mensagem:", e);
+                    showToast("Erro", "Não foi possível apagar a mensagem.", "error");
+                } finally {
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                }
+            };
+        };
+        window.deleteMessage = deleteMessage;
+
+        window.toggleEmojiPicker = (event, msgId) => {
+            if (event) event.stopPropagation();
+            const picker = document.getElementById(`emoji-picker-${msgId}`);
+            if (!picker) return;
+            
+            const isHidden = picker.classList.contains('hidden');
+            
+            // Fechar outros pickers
+            document.querySelectorAll('[id^="emoji-picker-"]').forEach(p => {
+                if (p.id !== `emoji-picker-${msgId}`) p.classList.add('hidden');
+            });
+            
+            if (isHidden) {
+                picker.classList.remove('hidden');
+                picker.classList.add('flex');
+                openEmojiPickerId = msgId;
+                
+                // Pequeno delay para garantir que o clique não feche imediatamente no mobile
+                setTimeout(() => {
+                    picker.dataset.open = "true";
+                }, 100);
+            } else {
+                picker.classList.add('hidden');
+                picker.classList.remove('flex');
+                openEmojiPickerId = null;
+                delete picker.dataset.open;
+            }
+        };
+
+        // Fechar pickers ao clicar fora
+        document.addEventListener('click', (e) => {
+            // Não fechar se clicar dentro de um picker ou no botão de smile
+            if (e.target.closest('[id^="emoji-picker-"]') || e.target.closest('button[onclick*="toggleEmojiPicker"]')) {
+                return;
+            }
+            document.querySelectorAll('[id^="emoji-picker-"]').forEach(p => p.classList.add('hidden'));
+            openEmojiPickerId = null;
+        });
+
+        const handleReaction = async (msgId, emoji) => {
+            const currentUserId = userId;
+            const msgRef = doc(db, 'messages', msgId);
+            
+            try {
+                const msgSnap = await getDoc(msgRef);
+                if (!msgSnap.exists()) return;
+
+                const reactions = msgSnap.data().reactions || {};
+                const users = reactions[emoji] || [];
+                
+                if (users.includes(currentUserId)) {
+                    await updateDoc(msgRef, {
+                        [`reactions.${emoji}`]: arrayRemove(currentUserId)
+                    });
+                } else {
+                    // Adicionando reação
+                    const positiveEmojis = ['✅', '😄', '😍', '👍', '❤️', '🔥', '👏', '🙌', '✨', '⭐'];
+                    const negativeEmojis = ['❌', '😡', '😭', '👎', '😤', '😠', '💔', '⚠️'];
+
+                    if (positiveEmojis.includes(emoji)) playSound('positive');
+                    else if (negativeEmojis.includes(emoji)) playSound('negative');
+
+                    await updateDoc(msgRef, {
+                        [`reactions.${emoji}`]: arrayUnion(currentUserId)
+                    });
+                }
+            } catch (e) {
+                console.error("Erro ao reagir:", e);
+            }
+        };
+        window.handleReaction = handleReaction;
+
+        const handleVote = async (msgId, optIdx) => {
+            const currentUserId = userId;
+            const msgRef = doc(db, 'messages', msgId);
+            
+            try {
+                const msgSnap = await getDoc(msgRef);
+                if (!msgSnap.exists()) return;
+
+                const poll = msgSnap.data().poll;
+                if (!poll) return;
+
+                // Verificar se expirou
+                if (poll.expiresAt && Date.now() > poll.expiresAt) {
+                    showToast("Enquete Encerrada", "Esta enquete expirou após 24h.", "error");
+                    return;
+                }
+
+                const votes = { ...poll.votes };
+                let changed = false;
+
+                // Remover voto anterior de qualquer opção
+                Object.keys(votes).forEach(idx => {
+                    if (Array.isArray(votes[idx])) {
+                        const originalLen = votes[idx].length;
+                        votes[idx] = votes[idx].filter(id => id !== currentUserId);
+                        if (votes[idx].length !== originalLen) changed = true;
+                    } else {
+                        votes[idx] = [];
+                    }
+                });
+
+                // Adicionar novo voto
+                if (!votes[optIdx]) votes[optIdx] = [];
+                if (!votes[optIdx].includes(currentUserId)) {
+                    votes[optIdx].push(currentUserId);
+                    changed = true;
+                }
+
+                if (changed) {
+                    await updateDoc(msgRef, { 'poll.votes': votes });
+                    console.log("Voto registrado com sucesso:", { msgId, optIdx, currentUserId });
+                }
+            } catch (e) {
+                console.error("Erro ao votar:", e);
+            }
+        };
+        window.handleVote = handleVote;
+
+        window.sendMessage = async () => {
+            const input = document.getElementById('message-input');
+            const content = input.value.trim();
+            if (!content) return;
+
+            if (!isAdmin) {
+                showToast("Acesso Negado", "Somente administradores podem enviar mensagens.", "error");
+                return;
+            }
+
+            const path = 'messages';
+            try {
+                await addDoc(collection(db, path), {
+                    channelId: activeChannelId,
+                    author: currentUser,
+                    authorUID: userId,
+                    authorNumber: userNumber,
+                    authorColor: userColor,
+                    authorFont: userFont,
+                    authorBold: userBold,
+                    authorItalic: userItalic,
+                    adminSecret: ADMIN_SECRET,
+                    content,
+                    timestamp: serverTimestamp(),
+                    reactions: { '✅': [], '❌': [], '😄': [], '😍': [], '😭': [], '😡': [] }
+                });
+                input.value = '';
+                input.style.height = 'auto';
+            } catch (e) {
+                handleFirestoreError(e, OperationType.CREATE, path);
+            }
+        };
+
+        window.sendVideo = async () => {
+            if (!isAdmin) {
+                showToast("Acesso Negado", "Somente administradores podem enviar vídeos.", "error");
+                return;
+            }
+            document.getElementById('modal-container').style.display = 'flex';
+            document.getElementById('video-modal').style.display = 'block';
+            document.getElementById('video-url-input').value = '';
+            updateIcons();
+        };
+
+        window.submitVideoModal = async () => {
+            const url = document.getElementById('video-url-input').value.trim();
+            if (!url) return;
+            await createMessageWithVideo(url);
+            closeModals();
+        };
+
+        window.handleVideoUpload = async (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+            showToast("Enviando Vídeo...", "Isso pode demorar um pouco.");
+            try {
+                const storageRef = ref(storage, `videos/${Date.now()}_${file.name}`);
+                const snapshot = await uploadBytes(storageRef, file);
+                const url = await getDownloadURL(snapshot.ref);
+                await createMessageWithVideo(url);
+                showToast("Sucesso", "Vídeo enviado!");
+                closeModals();
+            } catch (e) {
+                showToast("Erro", "Falha no upload do vídeo.", "error");
+            } finally {
+                event.target.value = '';
+            }
+        };
+
+        const createMessageWithVideo = async (url) => {
+            await addDoc(collection(db, 'messages'), {
+                channelId: activeChannelId,
+                author: currentUser,
+                authorUID: userId,
+                authorNumber: userNumber,
+                authorColor: userColor,
+                authorFont: userFont,
+                authorBold: userBold,
+                authorItalic: userItalic,
+                adminSecret: ADMIN_SECRET,
+                content: '',
+                videoUrl: url,
+                timestamp: serverTimestamp(),
+                reactions: { '✅': [], '❌': [], '😄': [], '😍': [], '😭': [], '😡': [] }
+            });
+        };
+
+        window.toggleAnnouncementModal = () => {
+            if (!isAdmin) return;
+            document.getElementById('modal-container').style.display = 'flex';
+            document.getElementById('announcement-modal').style.display = 'block';
+            document.getElementById('announcement-title').value = '';
+            document.getElementById('announcement-message').value = '';
+        };
+
+        window.submitAnnouncement = async () => {
+            const title = document.getElementById('announcement-title').value.trim();
+            const message = document.getElementById('announcement-message').value.trim();
+            if (!title || !message) return;
+            if (!isAdmin) return;
+
+            try {
+                await addDoc(collection(db, 'announcements'), {
+                    title,
+                    message,
+                    author: currentUser,
+                    timestamp: serverTimestamp()
+                });
+                showToast("Sucesso", "Aviso publicado!");
+                closeModals();
+            } catch (e) {
+                showToast("Erro", "Falha ao publicar aviso.", "error");
+            }
+        };
+
+        window.hideAnnouncement = () => {
+            document.getElementById('announcement-bar').style.display = 'none';
+        };
+
+        let unsubscribeAnnouncements = null;
+        function listenAnnouncements() {
+            if (unsubscribeAnnouncements) unsubscribeAnnouncements();
+            const q = query(collection(db, 'announcements'), orderBy('timestamp', 'desc'), limit(1));
+            unsubscribeAnnouncements = onSnapshot(q, (snap) => {
+                const bar = document.getElementById('announcement-bar');
+                if (snap.empty) {
+                    bar.style.display = 'none';
+                    return;
+                }
+                const data = snap.docs[0].data();
+                const id = snap.docs[0].id;
+                
+                document.getElementById('announcement-bar-title').innerText = data.title;
+                document.getElementById('announcement-bar-message').innerText = data.message;
+                bar.style.display = 'flex';
+                
+                const deleteBtn = document.getElementById('delete-announcement-btn');
+                if (isAdmin) {
+                    deleteBtn.classList.remove('hidden');
+                    deleteBtn.onclick = async () => {
+                        if (confirm("Deseja realmente apagar este aviso para todos?")) {
+                            await deleteDoc(doc(db, 'announcements', id));
+                        }
+                    };
+                } else {
+                    deleteBtn.classList.add('hidden');
+                }
+                updateIcons();
+            });
+        }
+
+        window.showReactionsDetail = async (msgId, emoji) => {
+            const msgRef = doc(db, 'messages', msgId);
+            const snap = await getDoc(msgRef);
+            if (!snap.exists()) return;
+            const users = snap.data().reactions[emoji] || [];
+            const list = document.getElementById('reactions-detail-list');
+            list.innerHTML = '';
+            
+            if (users.length === 0) {
+                list.innerHTML = '<p class="text-xs text-gray-500 italic">Ninguém reagiu ainda.</p>';
+            } else {
+                users.forEach(uid => {
+                    const userData = presenceMap[uid] || { name: 'Usuário Desconhecido', color: '#dbdee1' };
+                    const div = document.createElement('div');
+                    div.className = 'flex items-center gap-2 text-xs text-gray-300';
+                    div.innerHTML = `<div class="w-2 h-2 rounded-full" style="background-color: ${userData.color}"></div><span>${userData.name}</span>`;
+                    list.appendChild(div);
+                });
+            }
+            
+            document.getElementById('modal-container').style.display = 'flex';
+            document.getElementById('reactions-detail-modal').style.display = 'block';
+        };
+
+        window.showPollVotesDetail = async (msgId, optIdx) => {
+            const msgRef = doc(db, 'messages', msgId);
+            const snap = await getDoc(msgRef);
+            if (!snap.exists()) return;
+            const poll = snap.data().poll;
+            if (!poll) return;
+            const users = poll.votes[optIdx] || [];
+            const list = document.getElementById('reactions-detail-list');
+            list.innerHTML = '';
+            
+            if (users.length === 0) {
+                list.innerHTML = '<p class="text-xs text-gray-500 italic">Ninguém votou nesta opção ainda.</p>';
+            } else {
+                users.forEach(uid => {
+                    const userData = presenceMap[uid] || { name: 'Usuário Desconhecido', color: '#dbdee1' };
+                    const div = document.createElement('div');
+                    div.className = 'flex items-center gap-2 text-xs text-gray-300';
+                    div.innerHTML = `<div class="w-2 h-2 rounded-full" style="background-color: ${userData.color}"></div><span>${userData.name}</span>`;
+                    list.appendChild(div);
+                });
+            }
+            
+            document.getElementById('modal-container').style.display = 'flex';
+            document.getElementById('reactions-detail-modal').style.display = 'block';
+        };
+
+        window.toggleSettingsModal = () => {
+            document.getElementById('modal-container').style.display = 'flex';
+            document.getElementById('settings-modal').style.display = 'block';
+            document.getElementById('user-color-input').value = userColor;
+            
+            const adminSettings = document.getElementById('admin-only-settings');
+            if (adminSettings) adminSettings.classList.remove('hidden'); // Permitir para todos agora
+            document.getElementById('user-font-input').value = userFont;
+            document.getElementById('user-bold-input').checked = userBold;
+            document.getElementById('user-italic-input').checked = userItalic;
+        };
+
+        window.saveProfileSettings = () => {
+            userColor = document.getElementById('user-color-input').value;
+            localStorage.setItem('dino_user_color', userColor);
+            
+            userFont = document.getElementById('user-font-input').value;
+            userBold = document.getElementById('user-bold-input').checked;
+            userItalic = document.getElementById('user-italic-input').checked;
+            localStorage.setItem('dino_user_font', userFont);
+            localStorage.setItem('dino_user_bold', userBold);
+            localStorage.setItem('dino_user_italic', userItalic);
+            
+            closeModals();
+            showToast("Perfil Atualizado", "Suas configurações foram salvas com sucesso!");
+        };
+
+        const playSound = (type) => {
+            const sounds = {
+                entry: 'https://cdn.pixabay.com/audio/2022/03/10/audio_c352c1e5d2.mp3',
+                positive: 'https://cdn.pixabay.com/audio/2022/03/15/audio_7279187d5e.mp3', // Indominus Rex
+                negative: 'https://cdn.pixabay.com/audio/2021/08/04/audio_bb6300843e.mp3'  // Rex
+            };
+            const audio = new Audio(sounds[type]);
+            audio.volume = 0.15; // Sutil
+            audio.play().catch(e => console.log("Audio play blocked:", e));
+        };
+        window.playSound = playSound;
+
+        window.showToast = (title, message, type = 'success') => {
+            const toast = document.getElementById('toast');
+            const titleEl = document.getElementById('toast-title');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+            
+            if (titleEl) titleEl.innerText = title;
+            if (msgEl) msgEl.innerText = message;
+            
+            if (iconEl) {
+                if (type === 'error') {
+                    iconEl.className = 'w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center text-red-400';
+                    iconEl.innerHTML = '<i data-lucide="alert-circle" class="w-5 h-5"></i>';
+                } else {
+                    iconEl.className = 'w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400';
+                    iconEl.innerHTML = '<i data-lucide="check" class="w-5 h-5"></i>';
+                }
+            }
+            
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            if (toast) {
+                toast.classList.remove('hidden');
+                setTimeout(() => {
+                    if (toast) toast.classList.add('hidden');
+                }, 3000);
+            }
+        };
+
+        window.sendImage = async () => {
+            if (!isAdmin) {
+                showToast("Acesso Negado", "Somente administradores podem enviar imagens.", "error");
+                return;
+            }
+
+            document.getElementById('modal-container').style.display = 'flex';
+            document.getElementById('image-modal').style.display = 'block';
+            document.getElementById('image-url-input').value = '';
+            document.getElementById('image-width-input').value = '100%';
+            updateIcons();
+        };
+
+        window.submitImageModal = async () => {
+            const url = document.getElementById('image-url-input').value.trim();
+            const width = document.getElementById('image-width-input').value.trim() || '100%';
+            
+            if (!url) {
+                showToast("Erro", "Insira uma URL ou selecione um arquivo.", "error");
+                return;
+            }
+            
+            await createMessageWithImage(url, width);
+            closeModals();
+        };
+
+        window.handleImageUpload = async (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 50 * 1024 * 1024) { // Aumentado para 50MB
+                showToast("Erro", "O vídeo deve ter no máximo 50MB.", "error");
+                return;
+            }
+
+            const width = document.getElementById('image-width-input').value.trim() || '100%';
+            
+            showToast("Enviando...", "Sua imagem está sendo carregada.");
+
+            try {
+                const storageRef = ref(storage, `images/${Date.now()}_${file.name}`);
+                const snapshot = await uploadBytes(storageRef, file);
+                const url = await getDownloadURL(snapshot.ref);
+                
+                await createMessageWithImage(url, width);
+                showToast("Sucesso", "Imagem carregada com sucesso!");
+                closeModals();
+            } catch (e) {
+                console.error("Erro no upload:", e);
+                showToast("Erro", "Falha ao carregar imagem. Verifique sua conexão.", "error");
+            } finally {
+                event.target.value = ''; // Reset input
+            }
+        };
+
+        const createMessageWithImage = async (url, width) => {
+            const path = 'messages';
+            try {
+                await addDoc(collection(db, path), {
+                    channelId: activeChannelId,
+                    author: currentUser || guestNick,
+                    authorUID: userId,
+                    authorColor: userColor,
+                    authorFont: userFont,
+                    authorBold: userBold,
+                    authorItalic: userItalic,
+                    adminSecret: isAdmin ? ADMIN_SECRET : null,
+                    content: '',
+                    imageUrl: url,
+                    imageWidth: width,
+                    timestamp: serverTimestamp(),
+                    reactions: { '✅': [], '❌': [], '😄': [], '😍': [], '😭': [], '😡': [] }
+                });
+            } catch (e) {
+                handleFirestoreError(e, OperationType.CREATE, path);
+            }
+        };
+
+
+        // Inicializar Lucide
+
+        // Inicializar Lucide
+        updateIcons();
+
+        // Funções de UI
+        window.toggleSidebar = () => {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) sidebar.classList.toggle('-translate-x-full');
+        };
+
+        window.showGuestLogin = () => {
+            document.getElementById('modal-container').style.display = 'flex';
+            document.getElementById('guest-modal').style.display = 'block';
+            document.getElementById('admin-modal').style.display = 'none';
+        };
+
+        window.showAdminLogin = () => {
+            document.getElementById('modal-container').style.display = 'flex';
+            document.getElementById('admin-modal').style.display = 'block';
+            document.getElementById('guest-modal').style.display = 'none';
+        };
+
+        window.closeModals = () => {
+            document.getElementById('modal-container').style.display = 'none';
+            document.getElementById('guest-modal').style.display = 'none';
+            document.getElementById('admin-modal').style.display = 'none';
+            document.getElementById('poll-modal').style.display = 'none';
+            document.getElementById('channel-modal').style.display = 'none';
+            document.getElementById('confirm-modal').style.display = 'none';
+            document.getElementById('settings-modal').style.display = 'none';
+            document.getElementById('security-modal').style.display = 'none';
+            document.getElementById('image-modal').style.display = 'none';
+            document.getElementById('video-modal').style.display = 'none';
+            document.getElementById('announcement-modal').style.display = 'none';
+            document.getElementById('reactions-detail-modal').style.display = 'none';
+            
+            const confirmBtn = document.getElementById('confirm-action-btn');
+            if (confirmBtn) {
+                confirmBtn.onclick = null;
+                confirmBtn.innerText = "Confirmar";
+                confirmBtn.disabled = false;
+            }
+        };
+
+        window.toggleChannelModal = (channelId = null) => {
+            if (!isAdmin) return;
+            const modal = document.getElementById('channel-modal');
+            const title = document.getElementById('channel-modal-title');
+            const nameInput = document.getElementById('channel-name-input');
+            const colorInput = document.getElementById('channel-color-input');
+            const editIdInput = document.getElementById('edit-channel-id');
+            const submitBtn = document.getElementById('channel-submit-btn');
+            const typeInput = document.getElementById('channel-type-input');
+
+            if (channelId && typeof channelId === 'string') {
+                const channel = channels.find(c => c.id === channelId);
+                if (channel) {
+                    title.innerText = "Editar Canal";
+                    nameInput.value = channel.name;
+                    colorInput.value = channel.color || "#10b981";
+                    if (typeInput) typeInput.value = channel.type || "text";
+                    editIdInput.value = channelId;
+                    submitBtn.innerText = "Salvar Alterações";
+                }
+            } else {
+                title.innerText = "Novo Canal";
+                nameInput.value = "";
+                colorInput.value = "#10b981";
+                if (typeInput) typeInput.value = "text";
+                editIdInput.value = "";
+                submitBtn.innerText = "Criar Canal";
+            }
+
+            document.getElementById('modal-container').style.display = 'flex';
+            modal.style.display = 'block';
+        };
+
+        window.deleteChannel = async (id) => {
+            if (!isAdmin) return;
+            const modal = document.getElementById('confirm-modal');
+            const msg = document.getElementById('confirm-message');
+            const btn = document.getElementById('confirm-action-btn');
+            
+            msg.innerText = "Tem certeza que deseja apagar este canal e todas as suas mensagens?";
+            document.getElementById('modal-container').style.display = 'flex';
+            modal.style.display = 'block';
+            
+            btn.onclick = async () => {
+                const originalText = btn.innerText;
+                btn.innerText = "Apagando...";
+                btn.disabled = true;
+                
+                try {
+                    await deleteDoc(doc(db, 'channels', id));
+                    closeModals();
+                    showToast("Sucesso", "Canal removido!");
+                    if (activeChannelId === id) {
+                        activeChannelId = '';
+                        document.getElementById('messages-container').innerHTML = '';
+                    }
+                } catch (e) {
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                    console.error("Erro ao apagar canal:", e);
+                    showToast("Erro", "Não foi possível apagar o canal.", "error");
+                }
+            };
+        };
+
+        window.submitChannel = async () => {
+            const nameInput = document.getElementById('channel-name-input');
+            const colorInput = document.getElementById('channel-color-input');
+            const editIdInput = document.getElementById('edit-channel-id');
+            const typeInput = document.getElementById('channel-type-input');
+            const name = nameInput.value.trim().toLowerCase().replace(/\s+/g, '-');
+            const color = colorInput.value;
+            const channelId = editIdInput.value;
+            const type = typeInput ? typeInput.value : 'text';
+            
+            if (!name) {
+                showToast("Erro", "O nome do canal é obrigatório.", "error");
+                return;
+            }
+            if (!isAdmin) {
+                showToast("Acesso Negado", "Somente administradores podem gerenciar canais.", "error");
+                return;
+            }
+
+            const path = 'channels';
+            try {
+                console.log("Submetendo canal:", { name, color, channelId, type, serverId: activeServerId });
+                if (channelId) {
+                    await updateDoc(doc(db, path, channelId), {
+                        name,
+                        color,
+                        type,
+                        adminSecret: ADMIN_SECRET
+                    });
+                    showToast("Sucesso", "Canal atualizado!");
+                } else {
+                    await addDoc(collection(db, path), {
+                        name,
+                        color,
+                        type,
+                        serverId: activeServerId,
+                        adminSecret: ADMIN_SECRET,
+                        createdAt: serverTimestamp()
+                    });
+                    showToast("Sucesso", "Canal criado!");
+                }
+                closeModals();
+                nameInput.value = '';
+            } catch (e) {
+                console.error("Erro ao submeter canal:", e);
+                showToast("Erro", "Não foi possível salvar o canal. Verifique suas permissões.", "error");
+            }
+        };
+
+        window.togglePollModal = () => {
+            if (!isAdmin) return;
+            document.getElementById('modal-container').style.display = 'flex';
+            document.getElementById('poll-modal').style.display = 'block';
+        };
+
+        window.addPollOption = () => {
+            const container = document.getElementById('poll-options-container');
+            const count = container.querySelectorAll('input').length + 1;
+            if (count > 5) return;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.placeholder = `Opção ${count}`;
+            input.className = 'poll-option-input w-full bg-[#1e1f22] p-2 rounded-lg text-white outline-none border border-white/5';
+            container.appendChild(input);
+        };
+
+        window.submitPoll = async () => {
+            const questionInput = document.getElementById('poll-question');
+            const durationSelect = document.getElementById('poll-duration');
+            const question = questionInput.value.trim();
+            const duration = parseInt(durationSelect.value) * 1000; // Corrigido para milissegundos
+            const durationLabel = durationSelect.options[durationSelect.selectedIndex].text;
+            const options = Array.from(document.querySelectorAll('.poll-option-input'))
+                .map(i => i.value.trim())
+                .filter(v => v !== '');
+
+            if (!question || options.length < 2) {
+                showToast("Erro", "A enquete precisa de uma pergunta e pelo menos 2 opções.", "error");
+                return;
+            }
+
+            const votes = {};
+            options.forEach((_, i) => votes[i] = []);
+
+            const path = 'messages';
+            try {
+                await addDoc(collection(db, path), {
+                    channelId: activeChannelId,
+                    author: currentUser,
+                    authorUID: userId,
+                    authorNumber: userNumber,
+                    adminSecret: ADMIN_SECRET,
+                    content: `📊 Enquete: ${question}`,
+                    timestamp: serverTimestamp(),
+                    reactions: {},
+                    poll: { 
+                        question, 
+                        options, 
+                        votes,
+                        durationLabel,
+                        createdAt: Date.now(),
+                        expiresAt: Date.now() + duration
+                    }
+                });
+                closeModals();
+                showToast("Sucesso", "Enquete criada!");
+                questionInput.value = '';
+                document.getElementById('poll-options-container').innerHTML = `
+                    <input type="text" placeholder="Opção 1" class="poll-option-input w-full bg-[#1e1f22] p-2 rounded-lg text-white outline-none border border-white/5">
+                    <input type="text" placeholder="Opção 2" class="poll-option-input w-full bg-[#1e1f22] p-2 rounded-lg text-white outline-none border border-white/5">
+                `;
+            } catch (e) {
+                console.error("Erro ao submeter enquete:", e);
+                showToast("Erro", "Não foi possível criar a enquete.", "error");
+            }
+        };
+
+        window.submitGuestLogin = () => {
+            const nick = document.getElementById('guest-nick-input').value.trim();
+            const color = document.getElementById('guest-color-input').value;
+            if (nick) {
+                guestNick = nick;
+                userColor = color;
+                localStorage.setItem('dino_guest_nick', nick);
+                localStorage.setItem('dino_user_color', color);
+                localStorage.removeItem('dino_user');
+                currentUser = null;
+                isAdmin = false;
+                playSound('entry');
+                initApp();
+            } else {
+                showToast("Erro", "O nick é obrigatório.", "error");
+            }
+        };
+
+        window.submitAdminLogin = async () => {
+            const user = document.getElementById('admin-user-input').value.trim().toUpperCase();
+            const pass = document.getElementById('admin-pass-input').value.trim();
+            
+            if (ADMINS[user] === pass) {
+                currentUser = user;
+                isAdmin = true;
+                userColor = '#10b981';
+                localStorage.setItem('dino_user', user);
+                localStorage.setItem('dino_user_color', userColor);
+                localStorage.setItem('dino_is_admin', 'true');
+                localStorage.removeItem('dino_guest_nick');
+                guestNick = null;
+                
+                closeModals();
+                playSound('entry');
+                await initApp();
+                showToast("Bem-vindo", `Olá, ${user}! Acesso administrativo concedido.`);
+            } else {
+                showToast("Erro", "Usuário ou senha incorretos.", "error");
+            }
+        };
+
+        window.openAdminPanel = async () => {
+            if (!isAdmin) return;
+            document.getElementById('modal-container').style.display = 'flex';
+            document.getElementById('admin-panel-modal').style.display = 'flex';
+            
+            const usersRef = collection(db, 'users');
+            const q = query(usersRef, orderBy('idNumber', 'asc'));
+            
+            onSnapshot(q, (snapshot) => {
+                const list = document.getElementById('admin-users-list');
+                list.innerHTML = '';
+                
+                snapshot.forEach(docSnap => {
+                    const u = docSnap.data();
+                    const tr = document.createElement('tr');
+                    tr.className = 'border-b border-white/5 hover:bg-white/5 transition-colors';
+                    
+                    const formattedId = String(u.idNumber).padStart(2, '0');
+                    const status = u.isBanned ? '<span class="text-red-400 font-bold">BANIDO</span>' : '<span class="text-emerald-400 font-bold">ATIVO</span>';
+                    
+                    tr.innerHTML = `
+                        <td class="py-3 font-mono text-xs text-gray-500">ID:${formattedId}</td>
+                        <td class="py-3 font-bold text-white">${u.nick}</td>
+                        <td class="py-3 text-[10px] uppercase font-black tracking-widest text-gray-500">${u.role}</td>
+                        <td class="py-3 text-xs">${status}</td>
+                        <td class="py-3 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <button onclick="openRenameModal('${u.uid}', '${u.nick}')" class="p-1.5 hover:bg-white/10 rounded text-gray-400 hover:text-white transition-colors" title="Renomear">
+                                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="toggleBan('${u.uid}', ${u.isBanned})" class="p-1.5 hover:bg-white/10 rounded ${u.isBanned ? 'text-emerald-400' : 'text-red-400'} transition-colors" title="${u.isBanned ? 'Desbanir' : 'Banir'}">
+                                    <i data-lucide="${u.isBanned ? 'user-check' : 'user-x'}" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    list.appendChild(tr);
+                });
+                updateIcons();
+            });
+        };
+
+        window.openRenameModal = (uid, currentNick) => {
+            document.getElementById('rename-user-id').value = uid;
+            document.getElementById('rename-new-nick').value = currentNick;
+            document.getElementById('rename-modal').style.display = 'block';
+            document.getElementById('admin-panel-modal').style.display = 'none';
+        };
+
+        window.submitRename = async () => {
+            const uid = document.getElementById('rename-user-id').value;
+            const newNick = document.getElementById('rename-new-nick').value.trim();
+            if (!newNick) return;
+            
+            try {
+                await updateDoc(doc(db, 'users', uid), { nick: newNick });
+                showToast("Sucesso", "Usuário renomeado!");
+                closeModals();
+                openAdminPanel();
+            } catch (e) {
+                showToast("Erro", "Falha ao renomear usuário.", "error");
+            }
+        };
+
+        window.toggleBan = async (uid, currentStatus) => {
+            if (uid === userId) {
+                showToast("Erro", "Você não pode se banir!", "error");
+                return;
+            }
+            try {
+                await updateDoc(doc(db, 'users', uid), { isBanned: !currentStatus });
+                showToast("Sucesso", currentStatus ? "Usuário desbanido!" : "Usuário banido!");
+            } catch (e) {
+                showToast("Erro", "Falha ao alterar status do usuário.", "error");
+            }
+        };
+
+        window.logout = () => {
+            currentUser = null;
+            isAdmin = false;
+            localStorage.removeItem('dino_user');
+            localStorage.removeItem('dino_is_admin');
+            localStorage.removeItem('dino_guest_nick');
+            location.reload();
+        };
+
+        function showSecurityMessage() {
+            const modal = document.getElementById('confirm-modal');
+            const msg = document.getElementById('confirm-message');
+            const btn = document.getElementById('confirm-action-btn');
+            
+            msg.innerHTML = `
+                <div class="text-center">
+                    <i data-lucide="shield-alert" class="w-12 h-12 text-yellow-500 mx-auto mb-4"></i>
+                    <h4 class="text-lg font-bold text-white mb-2">Aviso de Segurança</h4>
+                    <p class="text-sm text-gray-400">Bem-vindo ao Domínio Dino! Como visitante, você pode votar em enquetes, reagir a mensagens e clicar em links. Divirta-se!</p>
+                </div>
+            `;
+            document.getElementById('modal-container').style.display = 'flex';
+            modal.style.display = 'block';
+            btn.innerText = "Entendi";
+            btn.onclick = () => {
+                localStorage.setItem('dino_security_seen', 'true');
+                closeModals();
+            };
+            updateIcons();
+        }
+
+        const registerUser = async (nick, role) => {
+            const userRef = doc(db, 'users', userId);
+            const metaRef = doc(db, 'system', 'metadata');
+            
+            try {
+                const userSnap = await getDoc(userRef);
+                if (userSnap.exists()) {
+                    const data = userSnap.data();
+                    userNumber = data.idNumber;
+                    isBanned = data.isBanned || false;
+                    localStorage.setItem('dino_user_number', userNumber);
+                    if (isBanned) {
+                        showToast("Acesso Negado", "Você foi banido deste servidor.", "error");
+                        setTimeout(() => logout(), 2000);
+                        return;
+                    }
+                    // Sincronizar nick (se admin renomeou)
+                    if (data.nick !== nick) {
+                        if (role === 'guest') {
+                            guestNick = data.nick;
+                            currentUser = data.nick;
+                            localStorage.setItem('dino_guest_nick', data.nick);
+                        } else {
+                            currentUser = data.nick;
+                            localStorage.setItem('dino_user', data.nick);
+                        }
+                    }
+                    return;
+                }
+
+                // Registro de novo usuário com transação para ID sequencial
+                await runTransaction(db, async (transaction) => {
+                    const metaSnap = await transaction.get(metaRef);
+                    let nextId = 1;
+                    if (metaSnap.exists()) {
+                        nextId = metaSnap.data().nextUserId;
+                    } else {
+                        transaction.set(metaRef, { nextUserId: 1 });
+                    }
+                    
+                    transaction.set(userRef, {
+                        uid: userId,
+                        nick: nick,
+                        idNumber: nextId,
+                        role: role,
+                        isBanned: false,
+                        createdAt: serverTimestamp()
+                    });
+                    
+                    transaction.update(metaRef, { nextUserId: nextId + 1 });
+                    userNumber = nextId;
+                });
+                
+                localStorage.setItem('dino_user_number', userNumber);
+            } catch (e) {
+                console.error("Erro ao registrar usuário:", e);
+            }
+        };
+
+        async function initApp() {
+            const storedUser = localStorage.getItem('dino_user');
+            const storedGuest = localStorage.getItem('dino_guest_nick');
+            const storedColor = localStorage.getItem('dino_user_color');
+            const storedFont = localStorage.getItem('dino_user_font');
+            const storedBold = localStorage.getItem('dino_user_bold') === 'true';
+            const storedItalic = localStorage.getItem('dino_user_italic') === 'true';
+
+            if (storedUser || storedGuest) {
+                const playEntry = () => {
+                    playSound('entry');
+                    document.removeEventListener('click', playEntry);
+                    document.removeEventListener('keydown', playEntry);
+                };
+                document.addEventListener('click', playEntry);
+                document.addEventListener('keydown', playEntry);
+            }
+
+            if (storedUser) {
+                currentUser = storedUser;
+                isAdmin = true;
+                userId = storedUser;
+                userColor = storedColor || '#10b981';
+                await registerUser(storedUser, 'admin');
+            } else if (storedGuest) {
+                guestNick = storedGuest;
+                currentUser = storedGuest;
+                isAdmin = false;
+                userColor = storedColor || '#dbdee1';
+                await registerUser(storedGuest, 'guest');
+            } else {
+                document.getElementById('login-overlay').style.display = 'flex';
+                document.getElementById('app-container').style.display = 'none';
+                return;
+            }
+
+            if (isBanned) return;
+
+            // Mostrar mensagem de segurança para visitantes
+            if (guestNick && !localStorage.getItem('dino_security_seen')) {
+                showSecurityMessage();
+            }
+
+            userFont = storedFont || 'Inter';
+            userBold = storedBold;
+            userItalic = storedItalic;
+
+            document.getElementById('login-overlay').style.display = 'none';
+            document.getElementById('app-container').style.display = 'flex';
+            closeModals();
+
+            const name = currentUser || guestNick;
+            const formattedId = userNumber ? String(userNumber).padStart(2, '0') : '??';
+            document.getElementById('user-name-display').innerText = `${name}-ID:${formattedId}`;
+            document.getElementById('user-avatar').innerHTML = `<img src="https://img.icons8.com/color/96/dinosaur.png" class="w-full h-full object-cover" referrerPolicy="no-referrer">`;
+            
+            // Listener para mudanças no próprio usuário (ban ou renomear)
+            onSnapshot(doc(db, 'users', userId), (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if (data.isBanned) {
+                        showToast("Acesso Negado", "Você foi banido deste servidor.", "error");
+                        setTimeout(() => logout(), 2000);
+                        return;
+                    }
+                    if (data.nick !== (currentUser || guestNick)) {
+                        if (isAdmin) {
+                            currentUser = data.nick;
+                            localStorage.setItem('dino_user', data.nick);
+                        } else {
+                            guestNick = data.nick;
+                            currentUser = data.nick;
+                            localStorage.setItem('dino_guest_nick', data.nick);
+                        }
+                        const formattedId = userNumber ? String(userNumber).padStart(2, '0') : '??';
+                        document.getElementById('user-name-display').innerText = `${data.nick}-ID:${formattedId}`;
+                    }
+                }
+            });
+
+            const roleDisplay = document.getElementById('user-role-display');
+            const addChannelBtn = document.getElementById('add-channel-btn');
+            const pollBtn = document.getElementById('poll-btn');
+            const inputWrapper = document.getElementById('input-wrapper');
+            const guestWarning = document.getElementById('guest-warning');
+            const announcementBtn = document.getElementById('announcement-btn');
+            const adminPanelBtn = document.getElementById('admin-panel-btn');
+            const adminHeaderBtn = document.getElementById('admin-header-btn');
+
+            if (isAdmin) {
+                if (roleDisplay) {
+                    roleDisplay.innerText = 'Administrador';
+                    roleDisplay.classList.remove('text-gray-400');
+                    roleDisplay.classList.add('text-emerald-400');
+                }
+                if (addChannelBtn) addChannelBtn.classList.remove('hidden');
+                if (pollBtn) pollBtn.classList.remove('hidden');
+                if (adminPanelBtn) adminPanelBtn.classList.remove('hidden');
+                if (adminHeaderBtn) adminHeaderBtn.classList.remove('hidden');
+            } else {
+                if (roleDisplay) {
+                    roleDisplay.innerText = 'Membro';
+                    roleDisplay.classList.remove('text-emerald-400');
+                    roleDisplay.classList.add('text-gray-400');
+                }
+                if (addChannelBtn) addChannelBtn.classList.add('hidden');
+                if (pollBtn) pollBtn.classList.add('hidden');
+                if (adminPanelBtn) adminPanelBtn.classList.add('hidden');
+                if (adminHeaderBtn) adminHeaderBtn.classList.add('hidden');
+            }
+
+            // Todos podem ver o input agora
+            if (inputWrapper) inputWrapper.classList.remove('hidden');
+            if (isAdmin) {
+                if (guestWarning) guestWarning.classList.add('hidden');
+                if (announcementBtn) announcementBtn.classList.remove('hidden');
+            } else {
+                if (guestWarning) {
+                    guestWarning.classList.remove('hidden');
+                    guestWarning.innerText = "Você está logado como visitante. Você pode reagir, votar em enquetes e clicar em links!";
+                }
+                if (announcementBtn) announcementBtn.classList.add('hidden');
+            }
+
+            // Auto-expand textarea
+            const textarea = document.getElementById('message-input');
+            if (textarea) {
+                textarea.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = (this.scrollHeight) + 'px';
+                });
+            }
+
+            startPresence();
+            listenChannels();
+            listenSettings();
+            listenPresence();
+            listenAnnouncements();
+            switchServer(activeServerId);
+            updateIcons();
+        }
+
+        // Presence
+        function startPresence() {
+            const update = async () => {
+                const name = currentUser || guestNick;
+                await setDoc(doc(db, 'presence', userId), {
+                    userId,
+                    name,
+                    userNumber,
+                    color: userColor,
+                    lastActive: serverTimestamp(),
+                    isAdmin: isAdmin
+                });
+            };
+            update();
+            setInterval(update, 5000);
+        }
+
+        function listenPresence() {
+            onSnapshot(collection(db, 'presence'), (snapshot) => {
+                const now = Date.now();
+                const users = snapshot.docs.map(d => d.data());
+                
+                // Marcar quem acabou de sair
+                users.forEach(u => {
+                    const lastActive = u.lastActive?.toMillis ? u.lastActive.toMillis() : (typeof u.lastActive === 'number' ? u.lastActive : 0);
+                    const isOnline = lastActive > now - 15000;
+                    
+                    if (!isOnline && !offlineUsers[u.userId]) {
+                        offlineUsers[u.userId] = now;
+                    } else if (isOnline) {
+                        delete offlineUsers[u.userId];
+                    }
+                });
+
+                const activeUsers = users.filter(u => {
+                    const lastActive = u.lastActive?.toMillis ? u.lastActive.toMillis() : (typeof u.lastActive === 'number' ? u.lastActive : 0);
+                    const isOnline = lastActive > now - 15000;
+                    const isRecentlyOffline = offlineUsers[u.userId] && (now - offlineUsers[u.userId]) < 10000;
+                    return isOnline || isRecentlyOffline;
+                });
+                
+                const count = activeUsers.filter(u => {
+                    const lastActive = u.lastActive?.toMillis ? u.lastActive.toMillis() : (typeof u.lastActive === 'number' ? u.lastActive : 0);
+                    return lastActive > now - 10000;
+                }).length;
+
+                document.getElementById('online-count').innerText = count;
+                document.getElementById('online-count-sidebar').innerText = count;
+                
+                const onlineList = document.getElementById('online-list');
+                onlineList.innerHTML = '';
+                
+                activeUsers.forEach(u => {
+                    const lastActive = u.lastActive?.toMillis ? u.lastActive.toMillis() : (typeof u.lastActive === 'number' ? u.lastActive : 0);
+                    const isOnline = lastActive > now - 10000;
+                    const isLeaving = !isOnline && lastActive > now - 20000;
+                    
+                    if (!isOnline && !isLeaving) return;
+
+                    const item = document.createElement('div');
+                    item.className = `flex items-center gap-2 py-1 group ${isLeaving ? 'opacity-50' : ''}`;
+                    const formattedId = u.userNumber ? String(u.userNumber).padStart(2, '0') : '??';
+                    item.innerHTML = `
+                        <div class="w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-red-500'}"></div>
+                        <div class="flex flex-col">
+                            <span class="text-xs font-medium truncate" style="color: ${u.color || (u.isAdmin ? '#10b981' : '#dbdee1')}">${u.name}-ID:${formattedId}</span>
+                            ${isLeaving ? '<span class="text-[10px] text-red-400">Saindo...</span>' : ''}
+                        </div>
+                    `;
+                    onlineList.appendChild(item);
+                });
+
+                presenceMap = {};
+                snapshot.docs.forEach(d => {
+                    const data = d.data();
+                    presenceMap[data.userId] = { name: data.name, color: data.color || '#dbdee1' };
+                });
+            });
+        }
+
+        // Estado do Palco de Voz
+        let activeServerId = localStorage.getItem('dino_active_server') || 'dino';
+        let activeStageUnsubscribe = null;
+        let isStageMuted = true;
+        let audioContextKeepAlive = null;
+        let oscillatorKeepAlive = null;
+        let activeStageSessionData = null;
+
+        // Bypasses browser tab sleep/throttling when in background
+        function startBackgroundKeepAlive() {
+            if (audioContextKeepAlive) return;
+            try {
+                audioContextKeepAlive = new (window.AudioContext || window.webkitAudioContext)();
+                oscillatorKeepAlive = audioContextKeepAlive.createOscillator();
+                const gainNode = audioContextKeepAlive.createGain();
+                gainNode.gain.value = 0.001; // completely inaudible / silent
+                oscillatorKeepAlive.connect(gainNode);
+                gainNode.connect(audioContextKeepAlive.destination);
+                oscillatorKeepAlive.start();
+                console.log("Keep-alive background audio successfully activated.");
+            } catch (e) {
+                console.warn("Background audio context keep-alive denied/failed:", e);
+            }
+        }
+
+        function stopBackgroundKeepAlive() {
+            try {
+                if (oscillatorKeepAlive) {
+                    oscillatorKeepAlive.stop();
+                    oscillatorKeepAlive.disconnect();
+                }
+                if (audioContextKeepAlive) {
+                    audioContextKeepAlive.close();
+                }
+            } catch (e) {
+                console.warn(e);
+            }
+            oscillatorKeepAlive = null;
+            audioContextKeepAlive = null;
+        }
+
+        // Voice Call Stage functions
+        window.joinStageCall = async (channelId) => {
+            console.log("Iniciando conexão com o Palco de Voz:", channelId);
+            
+            if (activeStageUnsubscribe) {
+                activeStageUnsubscribe();
+                activeStageUnsubscribe = null;
+            }
+            
+            startBackgroundKeepAlive();
+            
+            // Set up UI indicators
+            document.getElementById('stage-user-permission-status').innerText = isAdmin ? "Palestrante (ADM)" : "Ouvinte";
+            document.getElementById('stage-join-btn').style.display = isAdmin ? 'none' : 'flex';
+            document.getElementById('stage-mute-btn').style.display = 'none';
+            
+            if (isAdmin) {
+                isStageMuted = true;
+                const muteBtn = document.getElementById('stage-mute-btn');
+                muteBtn.style.display = 'flex';
+                muteBtn.innerHTML = `<i data-lucide="mic-off" class="w-4 h-4 text-white"></i> microfone desmutar`;
+                muteBtn.className = "px-4 py-2 text-xs font-extrabold text-white bg-red-600 hover:bg-red-500 rounded-lg transition-all flex items-center gap-2 shadow-lg cursor-pointer font-bold shrink-0";
+            }
+
+            const sessionRef = doc(db, 'stage_sessions', channelId);
+            
+            try {
+                await runTransaction(db, async (transaction) => {
+                    const docSnap = await transaction.get(sessionRef);
+                    let data = docSnap.exists() ? docSnap.data() : {
+                        speakers: [],
+                        requests: [],
+                        mutedSpeakers: [],
+                        speakingUsers: [],
+                        audience: [],
+                        names: {},
+                        avatars: {},
+                        roles: {}
+                    };
+                    
+                    const uId = userId;
+                    const nick = currentUser || guestNick || "Visitante";
+                    const role = isAdmin ? 'admin' : 'guest';
+                    const avatarUrl = isAdmin 
+                        ? "https://img.icons8.com/color/96/dinosaur.png" 
+                        : "https://img.icons8.com/color/96/diplodocus.png";
+                    
+                    if (isAdmin) {
+                        if (!data.speakers.includes(uId)) data.speakers.push(uId);
+                        if (!data.mutedSpeakers.includes(uId)) data.mutedSpeakers.push(uId); // Join muted
+                    } else {
+                        if (!data.audience.includes(uId)) data.audience.push(uId);
+                    }
+                    
+                    data.names[uId] = nick;
+                    data.avatars[uId] = avatarUrl;
+                    data.roles[uId] = role;
+                    
+                    transaction.set(sessionRef, data);
+                });
+            } catch (err) {
+                console.error("Erro ao entrar no palco:", err);
+            }
+            
+            activeStageUnsubscribe = onSnapshot(sessionRef, (snap) => {
+                if (!snap.exists()) return;
+                const data = snap.data();
+                activeStageSessionData = data;
+                renderStageUI(data);
+            });
+            
+            if (isAdmin) {
+                startLocalMicDetection();
+            }
+        };
+
+        window.leaveStageCall = async (chId = activeChannelId) => {
+            if (!chId) return;
+            console.log("Desconectando do Palco:", chId);
+            
+            stopLocalMicStream();
+            stopBackgroundKeepAlive();
+            
+            if (activeStageUnsubscribe) {
+                activeStageUnsubscribe();
+                activeStageUnsubscribe = null;
+            }
+            
+            const sessionRef = doc(db, 'stage_sessions', chId);
+            try {
+                await runTransaction(db, async (trans) => {
+                    const snap = await trans.get(sessionRef);
+                    if (!snap.exists()) return;
+                    const d = snap.data();
+                    
+                    const uId = userId;
+                    d.speakers = d.speakers.filter(id => id !== uId);
+                    d.requests = d.requests.filter(id => id !== uId);
+                    d.mutedSpeakers = d.mutedSpeakers.filter(id => id !== uId);
+                    d.speakingUsers = d.speakingUsers.filter(id => id !== uId);
+                    d.audience = d.audience.filter(id => id !== uId);
+                    
+                    delete d.names[uId];
+                    delete d.avatars[uId];
+                    delete d.roles[uId];
+                    
+                    trans.set(sessionRef, d);
+                });
+            } catch (e) {
+                console.error(e);
+            }
+            
+            const currentChan = channels.find(c => c.id === activeChannelId);
+            if (currentChan && currentChan.type === 'stage') {
+                const filteredText = channels.filter(ch => (ch.serverId || 'dino') === activeServerId && ch.type !== 'stage');
+                if (filteredText.length > 0) {
+                    switchChannel(filteredText[0].id);
+                } else {
+                    activeChannelId = '';
+                    document.getElementById('messages-container').innerHTML = '';
+                    document.getElementById('stage-active-view').style.display = 'none';
+                    document.getElementById('messages-container').style.display = 'flex';
+                    document.getElementById('input-area').style.display = 'block';
+                }
+            } else {
+                document.getElementById('stage-active-view').style.display = 'none';
+                document.getElementById('messages-container').style.display = 'flex';
+                document.getElementById('input-area').style.display = 'block';
+            }
+        };
+
+        async function leaveVoiceRoomSilently(chId) {
+            stopLocalMicStream();
+            stopBackgroundKeepAlive();
+            
+            if (activeStageUnsubscribe) {
+                activeStageUnsubscribe();
+                activeStageUnsubscribe = null;
+            }
+            
+            const sessionRef = doc(db, 'stage_sessions', chId);
+            try {
+                await runTransaction(db, async (trans) => {
+                    const snap = await trans.get(sessionRef);
+                    if (!snap.exists()) return;
+                    const d = snap.data();
+                    
+                    const uId = userId;
+                    d.speakers = d.speakers.filter(id => id !== uId);
+                    d.requests = d.requests.filter(id => id !== uId);
+                    d.mutedSpeakers = d.mutedSpeakers.filter(id => id !== uId);
+                    d.speakingUsers = d.speakingUsers.filter(id => id !== uId);
+                    d.audience = d.audience.filter(id => id !== uId);
+                    
+                    delete d.names[uId];
+                    delete d.avatars[uId];
+                    delete d.roles[uId];
+                    
+                    trans.set(sessionRef, d);
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        window.requestToSpeak = async () => {
+            if (isAdmin) return;
+            const sessionRef = doc(db, 'stage_sessions', activeChannelId);
+            const uId = userId;
+            
+            try {
+                await runTransaction(db, async (trans) => {
+                    const snap = await trans.get(sessionRef);
+                    if (!snap.exists()) return;
+                    const d = snap.data();
+                    
+                    if (d.requests.includes(uId)) {
+                        d.requests = d.requests.filter(id => id !== uId);
+                        showToast("Pedido Cancelado", "Você cancelou seu pedido para falar.");
+                    } else {
+                        d.requests.push(uId);
+                        showToast("Pedido Enviado", "Você solicitou permissão para falar. Aguarde aprovação!", "info");
+                    }
+                    trans.set(sessionRef, d);
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        };
+
+        let localMicStream = null;
+        let micAudioContext = null;
+        let micAnalyser = null;
+        let micSpeakingCheckInterval = null;
+
+        async function startLocalMicDetection() {
+            if (isStageMuted) return;
+            try {
+                localMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                micAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const source = micAudioContext.createMediaStreamSource(localMicStream);
+                micAnalyser = micAudioContext.createAnalyser();
+                micAnalyser.fftSize = 256;
+                source.connect(micAnalyser);
+                
+                const bufferLength = micAnalyser.frequencyBinCount;
+                const dataArray = new Uint8Array(bufferLength);
+                let lastTalking = false;
+                
+                micSpeakingCheckInterval = setInterval(async () => {
+                    if (isStageMuted || !micAnalyser) return;
+                    micAnalyser.getByteFrequencyData(dataArray);
+                    let sum = 0;
+                    for (let i = 0; i < bufferLength; i++) {
+                        sum += dataArray[i];
+                    }
+                    const avg = sum / bufferLength;
+                    const talkingNow = avg > 12; // mic sound trigger threshold
+                    
+                    if (talkingNow !== lastTalking) {
+                        lastTalking = talkingNow;
+                        await updateSpeaksInDb(talkingNow);
+                    }
+                }, 200);
+            } catch (err) {
+                console.warn("Microfone negado ou erro de áudio:", err);
+                showToast("Erro de Microfone", "Por favor, autorize permissões de áudio para ser ouvido.", "error");
+                isStageMuted = true;
+                const muteBtn = document.getElementById('stage-mute-btn');
+                if (muteBtn) {
+                    muteBtn.innerHTML = `<i data-lucide="mic-off" class="w-4 h-4 text-white"></i> microfone desmutar`;
+                    muteBtn.className = "px-4 py-2 text-xs font-extrabold text-white bg-red-600 hover:bg-red-500 rounded-lg transition-all flex items-center gap-2 shadow-lg cursor-pointer font-bold shrink-0";
+                }
+            }
+        }
+
+        function stopLocalMicStream() {
+            try {
+                if (micSpeakingCheckInterval) {
+                    clearInterval(micSpeakingCheckInterval);
+                    micSpeakingCheckInterval = null;
+                }
+                if (localMicStream) {
+                    localMicStream.getTracks().forEach(tr => tr.stop());
+                    localMicStream = null;
+                }
+                if (micAudioContext) {
+                    micAudioContext.close();
+                    micAudioContext = null;
+                }
+            } catch (e) {
+                console.warn(e);
+            }
+        }
+
+        async function updateSpeaksInDb(isSpeaking) {
+            if (!activeChannelId) return;
+            const sessionRef = doc(db, 'stage_sessions', activeChannelId);
+            try {
+                await runTransaction(db, async (trans) => {
+                    const snap = await trans.get(sessionRef);
+                    if (!snap.exists()) return;
+                    const d = snap.data();
+                    
+                    if (isSpeaking) {
+                        if (!d.speakingUsers.includes(userId)) d.speakingUsers.push(userId);
+                    } else {
+                        d.speakingUsers = d.speakingUsers.filter(id => id !== userId);
+                    }
+                    trans.set(sessionRef, d);
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        window.toggleStageMute = async () => {
+            isStageMuted = !isStageMuted;
+            const muteBtn = document.getElementById('stage-mute-btn');
+            
+            if (isStageMuted) {
+                muteBtn.innerHTML = `<i data-lucide="mic-off" class="w-4 h-4 text-white"></i> microfone desmutar`;
+                muteBtn.className = "px-4 py-2 text-xs font-extrabold text-white bg-red-600 hover:bg-red-500 rounded-lg transition-all flex items-center gap-2 shadow-lg cursor-pointer font-bold shrink-0";
+                updateSpeaksInDb(false);
+                stopLocalMicStream();
+            } else {
+                muteBtn.innerHTML = `<i data-lucide="mic" class="w-4 h-4 text-white"></i> microfone mutar`;
+                muteBtn.className = "px-4 py-2 text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition-all flex items-center gap-2 shadow-lg cursor-pointer font-bold shrink-0";
+                await startLocalMicDetection();
+            }
+            updateStageIconsInView();
+            
+            const sessionRef = doc(db, 'stage_sessions', activeChannelId);
+            try {
+                await runTransaction(db, async (trans) => {
+                    const snap = await trans.get(sessionRef);
+                    if (!snap.exists()) return;
+                    const d = snap.data();
+                    
+                    if (isStageMuted) {
+                        if (!d.mutedSpeakers.includes(userId)) d.mutedSpeakers.push(userId);
+                    } else {
+                        d.mutedSpeakers = d.mutedSpeakers.filter(id => id !== userId);
+                    }
+                    trans.set(sessionRef, d);
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        };
+
+        window.approveSpeaker = async (targetUid) => {
+            const sessionRef = doc(db, 'stage_sessions', activeChannelId);
+            try {
+                await runTransaction(db, async (trans) => {
+                    const snap = await trans.get(sessionRef);
+                    if (!snap.exists()) return;
+                    const d = snap.data();
+                    
+                    d.requests = d.requests.filter(id => id !== targetUid);
+                    if (!d.speakers.includes(targetUid)) d.speakers.push(targetUid);
+                    if (!d.mutedSpeakers.includes(targetUid)) d.mutedSpeakers.push(targetUid);
+                    d.audience = d.audience.filter(id => id !== targetUid);
+                    
+                    trans.set(sessionRef, d);
+                });
+                showToast("Sucesso", "O usuário foi aprovado para falar!");
+            } catch (e) {
+                console.error(e);
+            }
+        };
+
+        window.rejectSpeakerRequest = async (targetUid) => {
+            const sessionRef = doc(db, 'stage_sessions', activeChannelId);
+            try {
+                await runTransaction(db, async (trans) => {
+                    const snap = await trans.get(sessionRef);
+                    if (!snap.exists()) return;
+                    const d = snap.data();
+                    
+                    d.requests = d.requests.filter(id => id !== targetUid);
+                    trans.set(sessionRef, d);
+                });
+                showToast("Pedido Negado", "O pedido de fala foi recusado.");
+            } catch (e) {
+                console.error(e);
+            }
+        };
+
+        window.demoteSpeaker = async (targetUid) => {
+            const sessionRef = doc(db, 'stage_sessions', activeChannelId);
+            try {
+                await runTransaction(db, async (trans) => {
+                    const snap = await trans.get(sessionRef);
+                    if (!snap.exists()) return;
+                    const d = snap.data();
+                    
+                    d.speakers = d.speakers.filter(id => id !== targetUid);
+                    d.mutedSpeakers = d.mutedSpeakers.filter(id => id !== targetUid);
+                    d.speakingUsers = d.speakingUsers.filter(id => id !== targetUid);
+                    if (!d.audience.includes(targetUid)) d.audience.push(targetUid);
+                    
+                    trans.set(sessionRef, d);
+                });
+                showToast("Sucesso", "Usuário removido do palco.");
+            } catch (e) {
+                console.error(e);
+            }
+        };
+
+        const renderStageUI = (data) => {
+            const isSpeaker = data.speakers.includes(userId);
+            const userPermStatus = document.getElementById('stage-user-permission-status');
+            const joinBtn = document.getElementById('stage-join-btn');
+            const muteBtn = document.getElementById('stage-mute-btn');
+            
+            if (isSpeaker) {
+                userPermStatus.innerText = isAdmin ? "Palestrante (ADM)" : "Palestrante";
+                joinBtn.style.display = 'none';
+                muteBtn.style.display = 'flex';
+                
+                const myMuteState = data.mutedSpeakers.includes(userId);
+                if (myMuteState) {
+                    muteBtn.innerHTML = `<i data-lucide="mic-off" class="w-4 h-4 text-white font-bold"></i> microfone desmutar`;
+                    muteBtn.className = "px-4 py-2 text-xs font-extrabold text-white bg-red-600 hover:bg-red-500 rounded-lg transition-all flex items-center gap-2 shadow-lg cursor-pointer font-bold shrink-0";
+                } else {
+                    muteBtn.innerHTML = `<i data-lucide="mic" class="w-4 h-4 text-white font-bold"></i> microfone mutar`;
+                    muteBtn.className = "px-4 py-2 text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition-all flex items-center gap-2 shadow-lg cursor-pointer font-bold shrink-0";
+                }
+            } else {
+                userPermStatus.innerText = "Ouvinte";
+                muteBtn.style.display = 'none';
+                
+                if (!isAdmin) {
+                    joinBtn.style.display = 'flex';
+                    const alreadyRequested = data.requests.includes(userId);
+                    if (alreadyRequested) {
+                        joinBtn.innerHTML = `Cancelar Pedido ⏳`;
+                        joinBtn.className = "px-4 py-2 text-xs font-extrabold text-white bg-amber-500 hover:bg-amber-400 rounded-lg transition-all flex items-center gap-2 shadow-lg shadow-amber-900/10 cursor-pointer animate-pulse shrink-0 font-bold";
+                    } else {
+                        joinBtn.innerHTML = `<i data-lucide="hand" class="w-4 h-4 text-white font-bold"></i> Pedir para Falar`;
+                        joinBtn.className = "px-4 py-2 text-xs font-extrabold text-white bg-yellow-600 hover:bg-yellow-500 rounded-lg transition-all flex items-center gap-2 shadow-lg shadow-amber-900/10 cursor-pointer shrink-0 font-bold";
+                    }
+                } else {
+                    joinBtn.style.display = 'none';
+                }
+            }
+            
+            const totalListeners = data.audience.length + data.speakers.length;
+            document.getElementById('stage-listeners-count').innerText = totalListeners;
+            document.getElementById('stage-audience-count-label').innerText = data.audience.length;
+            document.getElementById('stage-speakers-count').innerText = data.speakers.length;
+            
+            const speakersContainer = document.getElementById('stage-speakers-list');
+            speakersContainer.innerHTML = '';
+            
+            data.speakers.forEach(uid => {
+                const nick = data.names[uid] || "Visitante";
+                const isUserAdmin = data.roles[uid] === 'admin';
+                const avatar = data.avatars[uid] || 'https://img.icons8.com/color/96/diplodocus.png';
+                const userMuted = data.mutedSpeakers.includes(uid);
+                const userTalking = data.speakingUsers.includes(uid) && !userMuted;
+                
+                const isSelectedServerDino = activeServerId === 'dino';
+                const accentColorHex = isSelectedServerDino ? '#10b981' : '#f59e0b';
+                
+                const talkRingClass = userTalking 
+                    ? `ring-4 ${isSelectedServerDino ? 'ring-emerald-500 shadow-lg shadow-emerald-500/20' : 'ring-amber-500 shadow-lg shadow-amber-500/20'} scale-105` 
+                    : 'ring-2 ring-white/10';
+                
+                const card = document.createElement('div');
+                card.className = "bg-[#2b2d31]/55 border border-white/5 p-4 rounded-xl flex flex-col items-center justify-center relative text-center group/card transition-all hover:bg-[#2b2d31]/80";
+                card.innerHTML = `
+                    <div class="relative w-16 h-16 mb-2">
+                        <img src="${avatar}" class="w-full h-full object-cover rounded-full bg-[#1e1f22] p-1 transition-transform duration-200 ${talkRingClass}">
+                        ${userMuted ? `
+                            <div class="absolute -bottom-1 -right-1 bg-red-600 text-white p-1 rounded-full border border-[#1e1f22] flex items-center justify-center w-5 h-5">
+                                <i data-lucide="mic-off" class="w-2.5 h-2.5 text-white"></i>
+                            </div>
+                        ` : `
+                            <div class="absolute -bottom-1 -right-1 bg-emerald-600 text-white p-1 rounded-full border border-[#1e1f22] flex items-center justify-center w-5 h-5">
+                                <i data-lucide="mic" class="w-2.5 h-2.5 text-white"></i>
+                            </div>
+                        `}
+                    </div>
+                    <div class="text-sm font-bold text-white truncate max-w-full flex items-center gap-1 justify-center">
+                        ${isUserAdmin ? `<i data-lucide="shield" class="w-3.5 h-3.5" style="color: ${accentColorHex}"></i>` : ''}
+                        <span class="truncate">${nick}</span>
+                    </div>
+                    <div class="text-[10px] uppercase font-black tracking-widest text-gray-500 mt-0.5">
+                        ${isUserAdmin ? "ADMINISTRADOR" : "PALESTRANTE"}
+                    </div>
+                    
+                    ${isAdmin && uid !== userId && !isUserAdmin ? `
+                        <button onclick="demoteSpeaker('${uid}')" class="absolute top-2 right-2 p-1 hover:bg-black/20 text-gray-400 hover:text-red-400 rounded-lg transition-colors cursor-pointer opacity-0 group-hover/card:opacity-100" title="Remover do Palco">
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-white"></i>
+                        </button>
+                    ` : ''}
+                `;
+                speakersContainer.appendChild(card);
+            });
+            
+            const requestsSection = document.getElementById('stage-requests-section');
+            const requestsContainer = document.getElementById('stage-requests-list');
+            document.getElementById('stage-requests-count').innerText = data.requests.length;
+            
+            if (isAdmin && data.requests.length > 0) {
+                requestsSection.classList.remove('hidden');
+                requestsContainer.innerHTML = '';
+                
+                data.requests.forEach(uid => {
+                    const nick = data.names[uid] || "Visitante";
+                    const avatar = data.avatars[uid] || 'https://img.icons8.com/color/96/diplodocus.png';
+                    
+                    const item = document.createElement('div');
+                    item.className = "flex items-center justify-between p-2 bg-[#2b2d31]/80 hover:bg-[#2b2d31] rounded-lg border border-white/5 transition-colors";
+                    item.innerHTML = `
+                        <div class="flex items-center gap-2 truncate">
+                            <img src="${avatar}" class="w-8 h-8 rounded-full border border-white/10 p-0.5 object-cover">
+                            <div class="truncate">
+                                <div class="text-xs font-bold text-white truncate">${nick}</div>
+                                <div class="text-[9px] text-gray-400 font-semibold uppercase">Quer falar no palco</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="approveSpeaker('${uid}')" class="px-2.5 py-1 text-[10px] font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition-colors cursor-pointer flex items-center gap-1">
+                                <i data-lucide="check" class="w-3 h-3 text-white"></i> Permitir
+                            </button>
+                            <button onclick="rejectSpeakerRequest('${uid}')" class="px-2.5 py-1 text-[10px] font-extrabold text-[#dbdee1] hover:text-white bg-[#1e1f22] hover:bg-[#383a40] rounded-lg transition-colors cursor-pointer flex items-center gap-1">
+                                <i data-lucide="x" class="w-3 h-3 text-white"></i> Recusar
+                            </button>
+                        </div>
+                    `;
+                    requestsContainer.appendChild(item);
+                });
+            } else {
+                requestsSection.classList.add('hidden');
+            }
+            
+            const audienceContainer = document.getElementById('stage-audience-list');
+            audienceContainer.innerHTML = '';
+            
+            if (data.audience.length === 0) {
+                audienceContainer.innerHTML = `<div class="text-xs text-gray-500 italic py-2">Nenhum ouvinte adicional conectado.</div>`;
+            } else {
+                data.audience.forEach(uid => {
+                    const nick = data.names[uid] || "Visitante";
+                    const avatar = data.avatars[uid] || 'https://img.icons8.com/color/96/diplodocus.png';
+                    
+                    const node = document.createElement('div');
+                    node.className = "flex items-center gap-2 px-3 py-1.5 bg-[#2b2d31]/30 border border-white/5 rounded-full text-xs font-semibold text-gray-300 hover:text-white transition-colors cursor-pointer";
+                    node.innerHTML = `
+                        <img src="${avatar}" class="w-4 h-4 rounded-full object-cover">
+                        <span class="truncate">${nick}</span>
+                    `;
+                    audienceContainer.appendChild(node);
+                });
+            }
+            
+            updateStageIconsInView();
+        };
+
+        function updateStageIconsInView() {
+            updateIcons();
+        }
+
+        window.switchServer = (serverId) => {
+            activeServerId = serverId;
+            localStorage.setItem('dino_active_server', serverId);
+            
+            document.querySelectorAll('#server-bar button').forEach(btn => {
+                btn.classList.remove('active-server-indicator', 'border-emerald-500/40', 'border-amber-500/40', 'rounded-2xl', 'scale-105');
+                btn.classList.add('rounded-3xl');
+            });
+            const srvBtn = document.getElementById(`srv-${serverId}`);
+            if (srvBtn) {
+                srvBtn.classList.add('active-server-indicator', serverId === 'dino' ? 'border-emerald-500/40' : 'border-amber-500/40', 'rounded-2xl', 'scale-105');
+                srvBtn.classList.remove('rounded-3xl');
+            }
+            
+            const serverNameDisplay = document.getElementById('server-name-display');
+            if (serverId === 'dino') {
+                document.body.classList.remove('theme-cheetah');
+                document.body.classList.add('theme-dino');
+                if (serverNameDisplay) {
+                    serverNameDisplay.innerHTML = "🦖 Domínio Dino";
+                }
+                document.documentElement.style.setProperty('--server-brand', '#10b981');
+                document.documentElement.style.setProperty('--server-brand-hover', '#059669');
+                document.documentElement.style.setProperty('--server-brand-glow', 'rgba(16, 185, 129, 0.2)');
+            } else {
+                document.body.classList.remove('theme-dino');
+                document.body.classList.add('theme-cheetah');
+                if (serverNameDisplay) {
+                    serverNameDisplay.innerHTML = "🐆 Domínio Cheetah";
+                }
+                document.documentElement.style.setProperty('--server-brand', '#f59e0b');
+                document.documentElement.style.setProperty('--server-brand-hover', '#d97706');
+                document.documentElement.style.setProperty('--server-brand-glow', 'rgba(245, 158, 11, 0.2)');
+            }
+            
+            renderChannels();
+            
+            const filtered = channels.filter(ch => (ch.serverId || 'dino') === activeServerId);
+            if (filtered.length > 0) {
+                switchChannel(filtered[0].id);
+            } else {
+                activeChannelId = '';
+                document.getElementById('messages-container').innerHTML = '';
+            }
+        };
+
+        // Settings
+        function listenSettings() {
+            // Seletor dinâmico baseado em switchServer
+        }
+
+        // Channels
+        function listenChannels() {
+            const q = query(collection(db, 'channels'), orderBy('createdAt', 'asc'));
+            onSnapshot(q, (snapshot) => {
+                channels = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderChannels();
+                
+                const filtered = channels.filter(ch => (ch.serverId || 'dino') === activeServerId);
+                if (filtered.length > 0) {
+                    const activeInFiltered = filtered.some(ch => ch.id === activeChannelId);
+                    if (!activeInFiltered) {
+                        switchChannel(filtered[0].id);
+                    }
+                } else {
+                    activeChannelId = '';
+                    document.getElementById('messages-container').innerHTML = '';
+                }
+            });
+        }
+
+        // Hook para saída rápida de palco ao fechar a janela
+        window.addEventListener('beforeunload', () => {
+            if (activeChannelId) {
+                const chan = channels.find(c => c.id === activeChannelId);
+                if (chan && chan.type === 'stage') {
+                    leaveVoiceRoomSilently(activeChannelId);
+                }
+            }
+        });
+
+        // Iniciar
+        initApp();
+
+
+    </script>
+</body>
+</html>

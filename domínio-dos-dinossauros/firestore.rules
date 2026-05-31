@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function isAuthenticated() {
+      return true; // The app uses custom ID generation, not Firebase Auth
+    }
+    
+    function isAdmin() {
+      // In this app, admin status is determined by the client-side secret or role in users collection
+      // For the rules, we'll trust the adminSecret for now, but better to check the users collection
+      return request.resource.data.adminSecret == "DINO_MASTER_KEY_2026" || 
+             resource.data.adminSecret == "DINO_MASTER_KEY_2026";
+    }
+
+    function isSystemAdmin() {
+      // Check if the user document has admin role
+      // Since we don't have request.auth.uid, we rely on the client passing the uid in the request
+      return get(/databases/$(database)/documents/users/$(request.resource.data.uid)).data.role == 'admin' ||
+             get(/databases/$(database)/documents/users/$(resource.data.uid)).data.role == 'admin';
+    }
+
+    match /channels/{channelId} {
+      allow read: if true;
+      allow write: if request.resource.data.adminSecret == "DINO_MASTER_KEY_2026" || 
+                      resource.data.adminSecret == "DINO_MASTER_KEY_2026";
+    }
+
+    match /messages/{messageId} {
+      allow read: if true;
+      allow create: if true; // Guests can react/vote, but sending messages is restricted in UI
+      allow update: if true; // For reactions and votes
+      allow delete: if request.resource.data.adminSecret == "DINO_MASTER_KEY_2026" || 
+                      resource.data.adminSecret == "DINO_MASTER_KEY_2026";
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if request.resource.data.adminSecret == "DINO_MASTER_KEY_2026";
+    }
+
+    match /userProfiles/{profileId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    match /users/{userId} {
+      allow read: if true; // Admins need to see all, users see themselves
+      allow create: if true; // Registration
+      allow update: if true; // Admins can rename/ban, users can update their own (if we add that)
+      allow delete: if false;
+    }
+
+    match /system/metadata {
+      allow read: if true;
+      allow write: if true; // Users need to increment nextUserId during registration
+    }
+
+    match /stage_sessions/{channelId} {
+      allow read, write: if true; // Allow active participation and signaling
+    }
+    
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

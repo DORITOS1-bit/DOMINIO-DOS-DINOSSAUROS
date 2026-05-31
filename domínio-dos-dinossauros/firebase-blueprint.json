@@ -1,0 +1,229 @@
+{
+  "entities": {
+    "Channel": {
+      "title": "Channel",
+      "description": "A chat channel in the Discord clone",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the channel"
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "description": "Timestamp of creation"
+        }
+      },
+      "required": ["name", "createdAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A message sent in a channel",
+      "type": "object",
+      "properties": {
+        "channelId": {
+          "type": "string",
+          "description": "The ID of the channel this message belongs to"
+        },
+        "author": {
+          "type": "string",
+          "description": "The username of the author"
+        },
+        "content": {
+          "type": "string",
+          "description": "The text content of the message"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Optional URL for an attached image"
+        },
+        "timestamp": {
+          "type": "timestamp",
+          "description": "Timestamp of the message"
+        },
+        "reactions": {
+          "type": "object",
+          "description": "A map of reaction emojis to counts"
+        },
+        "imageLayout": {
+          "type": "string",
+          "description": "The layout of the image (normal, full, center)"
+        },
+        "color": {
+          "type": "string",
+          "description": "The color of the message text"
+        },
+        "authorColor": {
+          "type": "string",
+          "description": "The color of the author's name"
+        },
+        "authorFont": {
+          "type": "string",
+          "description": "The font family of the author's name"
+        },
+        "authorBold": {
+          "type": "boolean",
+          "description": "Whether the author's name is bold"
+        },
+        "authorItalic": {
+          "type": "boolean",
+          "description": "Whether the author's name is italic"
+        }
+      },
+      "required": ["channelId", "author", "timestamp", "reactions"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Server-wide settings",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the server"
+        }
+      },
+      "required": ["name"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Custom profile settings for a user",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user"
+        },
+        "nameColor": {
+          "type": "string",
+          "description": "The preferred color for the user's name"
+        },
+        "fontFamily": {
+          "type": "string",
+          "description": "The preferred font family for the user's name"
+        },
+        "isBold": {
+          "type": "boolean",
+          "description": "Whether the name should be bold"
+        },
+        "isItalic": {
+          "type": "boolean",
+          "description": "Whether the name should be italic"
+        }
+      },
+      "required": ["userId"]
+    },
+    "User": {
+      "title": "User",
+      "description": "A registered user in the system",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The unique ID of the user"
+        },
+        "nick": {
+          "type": "string",
+          "description": "The current nickname of the user"
+        },
+        "idNumber": {
+          "type": "integer",
+          "description": "The sequential ID number (e.g., 1, 2, 3)"
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user (admin, guest)"
+        },
+        "isBanned": {
+          "type": "boolean",
+          "description": "Whether the user is banned"
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "description": "When the user first joined"
+        }
+      },
+      "required": ["uid", "nick", "idNumber", "role"]
+    },
+    "SystemMetadata": {
+      "title": "SystemMetadata",
+      "description": "System-wide metadata",
+      "type": "object",
+      "properties": {
+        "nextUserId": {
+          "type": "integer",
+          "description": "The next available sequential ID number"
+        }
+      },
+      "required": ["nextUserId"]
+    },
+    "StageSession": {
+      "title": "StageSession",
+      "description": "Information about active participants and speaker states in a voice Stage channel",
+      "type": "object",
+      "properties": {
+        "speakers": {
+          "type": "array",
+          "description": "Array of user UIDs currently approved to speak on stage"
+        },
+        "requests": {
+          "type": "array",
+          "description": "Array of user UIDs requesting to speak"
+        },
+        "mutedSpeakers": {
+          "type": "array",
+          "description": "Array of user UIDs who are approved speakers but currently self-muted"
+        },
+        "speakingUsers": {
+          "type": "array",
+          "description": "Array of user UIDs currently transmitting voice/talking"
+        },
+        "audience": {
+          "type": "array",
+          "description": "Array of user UIDs currently in the room listening"
+        },
+        "names": {
+          "type": "object",
+          "description": "Map of user UID to their active nickname"
+        },
+        "avatars": {
+          "type": "object",
+          "description": "Map of user UID to their avatar image URL"
+        },
+        "roles": {
+          "type": "object",
+          "description": "Map of user UID to their active server role (admin/guest)"
+        }
+      }
+    }
+  },
+  "firestore": {
+    "/channels/{channelId}": {
+      "schema": "Channel",
+      "description": "Collection of chat channels"
+    },
+    "/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Collection of all messages across all channels"
+    },
+    "/settings/{settingId}": {
+      "schema": "Settings",
+      "description": "Collection for server-wide settings"
+    },
+    "/userProfiles/{profileId}": {
+      "schema": "UserProfile",
+      "description": "Collection of user profile customizations"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Collection of registered users"
+    },
+    "/system/metadata": {
+      "schema": "SystemMetadata",
+      "description": "System-wide metadata document"
+    },
+    "/stage_sessions/{channelId}": {
+      "schema": "StageSession",
+      "description": "Collection of active voice stage sessions"
+    }
+  }
+}
